@@ -117,6 +117,8 @@ footer { background: var(--black); color: white; }
 .footer-contact small { font-family: "DM Sans"; font-size: 9px; color: #999; }
 .footer-bottom { border-top: 1px solid #555; padding: 25px max(28px, calc((100vw - 1440px) / 2)); display: flex; align-items: center; justify-content: space-between; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
 .footer-bottom .brand { color: white; }
+.footer-bottom .flower-mark { background: var(--white); }
+.footer-bottom .flower-mark img { mix-blend-mode: normal; }
 
 @media (max-width: 900px) {
   .shell { width: min(100% - 32px, 100%); }
