@@ -1,0 +1,30 @@
+import { redirect } from 'next/navigation'
+import AuthForm from './AuthForm'
+import { getCurrentUser } from '@/lib/app-auth'
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>
+}) {
+  if (await getCurrentUser()) redirect('/dashboard')
+  const { error } = await searchParams
+
+  return (
+    <main className="grid min-h-screen bg-[#fffaf0] lg:grid-cols-[1fr_1.05fr]">
+      <section className="flex items-center justify-center px-6 py-14 sm:px-12">
+        <AuthForm initialError={error} />
+      </section>
+      <section className="relative hidden overflow-hidden bg-[#ffec00] p-12 lg:flex lg:flex-col lg:justify-between">
+        <div className="absolute -right-32 -top-32 size-[520px] rounded-full border-[90px] border-white/35" />
+        <div className="absolute -bottom-48 -left-36 size-[600px] rounded-full border-[110px] border-[#c4dae8]/70" />
+        <div className="relative z-10 flex justify-end"><span className="rounded-full border border-[#432f2e]/30 px-4 py-2 text-xs font-bold uppercase tracking-[0.15em]">Owner portal</span></div>
+        <div className="relative z-10">
+          <p className="mb-6 text-sm font-bold uppercase tracking-[0.2em]">Clean clothes. Clear numbers.</p>
+          <h2 className="max-w-xl text-[clamp(4rem,7vw,8rem)] font-black leading-[0.82] tracking-[-0.07em] text-[#432f2e]">RUN YOUR SHOP HAPPY.</h2>
+          <p className="mt-8 max-w-md text-base font-medium leading-7 text-[#594542]">One simple place for your orders, costs, revenue, and daily laundry business performance.</p>
+        </div>
+      </section>
+    </main>
+  )
+}

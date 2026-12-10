@@ -1,0 +1,10 @@
+{
+  "description": "A welcoming landing page showcases a brand inspired by the Yellowbell logo, with pallet-themed visuals and sample designs to help visitors explore its offerings.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
