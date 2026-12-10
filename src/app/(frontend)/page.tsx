@@ -15,7 +15,29 @@ const Sparkle = ({ className = "" }: { className?: string }) => (
 function FlowerMark({ small = false }: { small?: boolean }) {
   return (
     <div className={`flower-mark ${small ? "flower-mark--small" : ""}`}>
-      <Image src="/yellowbell-logo.png" alt="Yellowbell smiling flower" width={828} height={828} sizes={small ? "42px" : "340px"} unoptimized />
+      <svg
+        viewBox="0 0 64 64"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        style={{ width: "100%", height: "100%", display: "block" }}
+        aria-label="Yellowbell smiling flower"
+      >
+        <path
+          d="M32 7C36.8 7 40.5 11.4 39.6 16.2C43.9 13.7 49.4 15.6 51.3 20.1C53.2 24.6 50.6 29.8 45.8 31.1C50.6 32.4 53.2 37.6 51.3 42.1C49.4 46.6 43.9 48.5 39.6 46C40.5 50.8 36.8 55.2 32 55.2C27.2 55.2 23.5 50.8 24.4 46C20.1 48.5 14.6 46.6 12.7 42.1C10.8 37.6 13.4 32.4 18.2 31.1C13.4 29.8 10.8 24.6 12.7 20.1C14.6 15.6 20.1 13.7 24.4 16.2C23.5 11.4 27.2 7 32 7Z"
+          fill="#FFE600"
+          stroke="#1A1512"
+          strokeWidth="3.2"
+          strokeLinejoin="round"
+        />
+        <circle cx="27.5" cy="28.5" r="2.1" fill="#1A1512" />
+        <circle cx="36.5" cy="28.5" r="2.1" fill="#1A1512" />
+        <path
+          d="M27.5 34.5C28.8 36.8 35.2 36.8 36.5 34.5"
+          stroke="#1A1512"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+        />
+      </svg>
     </div>
   );
 }
