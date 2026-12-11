@@ -107,15 +107,15 @@ export default async function FinancialReportPage() {
 
           <div className="mt-8 space-y-1 text-sm">
             <div className="flex justify-between border-b border-[#f0eae4] py-3">
-              <span className="text-[#746863]">Walk-in laundry revenue (Paid)</span>
+              <span className="text-[#746863]">Walk-in laundry revenue</span>
               <b>₱{walkInRevenue.toLocaleString()}</b>
             </div>
             <div className="flex justify-between border-b border-[#f0eae4] py-3">
-              <span className="text-[#746863]">Pickup &amp; delivery laundry revenue (Paid)</span>
+              <span className="text-[#746863]">Pickup &amp; delivery laundry revenue</span>
               <b>₱{deliveryOrdersRevenue.toLocaleString()}</b>
             </div>
             <div className="flex justify-between border-b border-[#f0eae4] py-3">
-              <span className="text-[#746863]">Unpaid receivables (Not yet collected)</span>
+              <span className="text-[#746863]">Unpaid receivables</span>
               <span className="font-semibold text-[#80736d]">₱{unpaidReceivables.toLocaleString()}</span>
             </div>
 
@@ -149,7 +149,7 @@ export default async function FinancialReportPage() {
 
           <article className="rounded-2xl border border-[#e5dcd2] bg-white p-6">
             <h2 className="text-sm font-bold">Cumulative Shop Totals</h2>
-            <p className="mt-1 text-xs text-[#998b84]">All recorded transactions in Supabase</p>
+            <p className="mt-1 text-xs text-[#998b84]">All recorded transactions</p>
             <div className="mt-6 space-y-5">
               {[
                 ['Total Collected Revenue', `₱${allTimeRevenue.toLocaleString()}`, `${orders.filter((o) => o.paymentStatus === 'paid').length} paid orders`],
