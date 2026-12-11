@@ -7,6 +7,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const user = await getCurrentUser()
   if (!user) redirect('/login')
 
+  const role = (user as { role?: string }).role
+  if (role === 'cashier') redirect('/cashier')
+
   return (
     <div className="min-h-screen bg-[#f7f3ed] font-sans text-[#2b211f]">
       <DashboardNav userName={user.name || user.email} logoutAction={logoutAction} />

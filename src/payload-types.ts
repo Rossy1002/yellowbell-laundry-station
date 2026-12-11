@@ -159,6 +159,8 @@ export interface Config {
   collections: {
     admins: Admin;
     users: User;
+    orders: Order;
+    expenses: Expense;
     media: Media;
     folders: Folder;
     tags: Tag;
@@ -172,6 +174,8 @@ export interface Config {
   collectionsSelect: {
     admins: AdminsSelect<false> | AdminsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    orders: OrdersSelect<false> | OrdersSelect<true>;
+    expenses: ExpensesSelect<false> | ExpensesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     folders: FoldersSelect<false> | FoldersSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
@@ -305,6 +309,8 @@ export interface Admin {
 export interface User {
   id: number;
   name: string;
+  role: 'owner' | 'cashier';
+  isActive?: boolean | null;
   createdBy?:
     | ({
         relationTo: 'admins';
@@ -355,6 +361,79 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders".
+ */
+export interface Order {
+  id: number;
+  orderNumber: string;
+  customerName: string;
+  contactNumber?: string | null;
+  serviceCategory: 'self-service' | 'full-regular' | 'full-heavy' | 'comforter';
+  serviceSummary: string;
+  weightOrQty: number;
+  fulfillment: 'walk-in' | 'delivery';
+  deliveryAddress?: string | null;
+  totalAmount: number;
+  paymentStatus: 'paid' | 'unpaid';
+  paymentMethod?: ('cash' | 'gcash' | 'bank') | null;
+  orderStatus: 'washing' | 'ready' | 'delivering' | 'completed';
+  recordedBy?: string | null;
+  createdBy?:
+    | ({
+        relationTo: 'admins';
+        value: number | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
+      } | null);
+  updatedBy?:
+    | ({
+        relationTo: 'admins';
+        value: number | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
+      } | null);
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "expenses".
+ */
+export interface Expense {
+  id: number;
+  title: string;
+  category: 'supplies' | 'utilities' | 'rent' | 'maintenance' | 'misc';
+  amount: number;
+  expenseDate: string;
+  notes?: string | null;
+  recordedBy?: string | null;
+  createdBy?:
+    | ({
+        relationTo: 'admins';
+        value: number | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
+      } | null);
+  updatedBy?:
+    | ({
+        relationTo: 'admins';
+        value: number | Admin;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
+      } | null);
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -503,6 +582,14 @@ export interface PayloadLockedDocument {
         value: number | User;
       } | null)
     | ({
+        relationTo: 'orders';
+        value: number | Order;
+      } | null)
+    | ({
+        relationTo: 'expenses';
+        value: number | Expense;
+      } | null)
+    | ({
         relationTo: 'media';
         value: number | Media;
       } | null)
@@ -634,6 +721,8 @@ export interface AdminsSelect<T extends boolean = true> {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  role?: T;
+  isActive?: T;
   createdBy?: T;
   updatedBy?: T;
   updatedAt?: T;
@@ -658,6 +747,45 @@ export interface UsersSelect<T extends boolean = true> {
         type?: T;
         metadata?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders_select".
+ */
+export interface OrdersSelect<T extends boolean = true> {
+  orderNumber?: T;
+  customerName?: T;
+  contactNumber?: T;
+  serviceCategory?: T;
+  serviceSummary?: T;
+  weightOrQty?: T;
+  fulfillment?: T;
+  deliveryAddress?: T;
+  totalAmount?: T;
+  paymentStatus?: T;
+  paymentMethod?: T;
+  orderStatus?: T;
+  recordedBy?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "expenses_select".
+ */
+export interface ExpensesSelect<T extends boolean = true> {
+  title?: T;
+  category?: T;
+  amount?: T;
+  expenseDate?: T;
+  notes?: T;
+  recordedBy?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

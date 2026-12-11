@@ -10,6 +10,8 @@ import { Media } from './collections/Media'
 import { Folders } from './collections/Folders'
 import { Tags } from './collections/Tags'
 import { Users } from './collections/Users'
+import { Orders } from './collections/Orders'
+import { Expenses } from './collections/Expenses'
 import { ShopSettings } from './globals/ShopSettings'
 
 const filename = fileURLToPath(import.meta.url)
@@ -41,7 +43,7 @@ export default buildConfig({
     fallbackLanguage: 'en',
     supportedLanguages: { en: adminLanguage },
   },
-  collections: [Admins, Users, Media, Folders, Tags],
+  collections: [Admins, Users, Orders, Expenses, Media, Folders, Tags],
   globals: [ShopSettings],
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
