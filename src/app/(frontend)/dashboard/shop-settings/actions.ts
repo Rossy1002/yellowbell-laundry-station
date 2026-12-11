@@ -35,6 +35,7 @@ export async function updateShopSettings(_: SettingsState, formData: FormData): 
       user,
       data: { shopName, email, phone, address, openingTime, closingTime, currency: currency as 'PHP' | 'USD' },
     })
+    revalidatePath('/dashboard/shop-settings')
     return { success: 'Shop settings saved successfully.' }
   } catch {
     return { error: 'We could not save your settings. Please try again.' }
@@ -108,4 +109,23 @@ export async function toggleStaffStatus(staffId: string | number, nextActive: bo
     data: { isActive: nextActive },
   })
   revalidatePath('/dashboard/shop-settings')
+}
+
+export async function deleteStaffAccount(staffId: string | number) {
+  const user = await getCurrentUser()
+  const role = (user as { role?: string } | null)?.role
+  if (!user || role !== 'owner') return { error: 'Only the Shop Owner can delete staff accounts.' }
+
+  try {
+    const payload = await getPayload({ config })
+    await payload.delete({
+      collection: 'users',
+      id: staffId,
+      overrideAccess: true,
+    })
+    revalidatePath('/dashboard/shop-settings')
+    return { success: 'Staff account removed.' }
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : 'Unable to remove staff account.' }
+  }
 }
