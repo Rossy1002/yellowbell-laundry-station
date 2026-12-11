@@ -34,7 +34,11 @@ export default function AuthForm({ initialError }: { initialError?: string }) {
   return (
     <div className="w-full max-w-md">
       <Link href="/" className="mb-10 inline-flex items-center gap-3 text-sm font-extrabold tracking-tight text-[#432f2e]">
-        <span className="grid size-10 place-items-center rounded-full bg-[#ffec00] text-lg font-black">YB</span>
+        <img
+          src="/yellowbell-logo.png"
+          alt="Yellowbell Laundry Station"
+          className="size-10 rounded-full object-cover"
+        />
         YELLOWBELL
       </Link>
       <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#8a776d]">Shop &amp; Counter Access</p>
