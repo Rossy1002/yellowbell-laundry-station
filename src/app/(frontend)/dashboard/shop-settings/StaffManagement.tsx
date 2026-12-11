@@ -1,10 +1,11 @@
 'use client'
 
-import { useActionState, useTransition } from 'react'
+import { useActionState, useState, useTransition } from 'react'
 import {
   createStaffAccount,
   deleteStaffAccount,
   toggleStaffStatus,
+  updateOwnerAccount,
   updateShopSettings,
   type SettingsState,
 } from './actions'
@@ -37,8 +38,12 @@ export default function StaffManagement({
   initialSettings: ShopSettingsData
 }) {
   const [staffState, staffFormAction, isCreatingStaff] = useActionState(createStaffAccount, initialState)
+  const [ownerState, ownerFormAction, isUpdatingOwner] = useActionState(updateOwnerAccount, initialState)
   const [shopState, shopFormAction, isSavingShop] = useActionState(updateShopSettings, initialState)
   const [isPending, startTransition] = useTransition()
+  const [editingOwner, setEditingOwner] = useState(false)
+
+  const primaryOwner = initialStaff.find((m) => m.role === 'owner')
 
   function handleToggle(id: string | number, currentActive: boolean) {
     startTransition(async () => {
@@ -47,7 +52,7 @@ export default function StaffManagement({
   }
 
   function handleDelete(id: string | number, name: string) {
-    if (!confirm(`Remove staff account for ${name}?`)) return
+    if (!confirm(`Remove account for ${name}?`)) return
     startTransition(async () => {
       await deleteStaffAccount(id)
     })
@@ -55,13 +60,13 @@ export default function StaffManagement({
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6">
-      {/* Staff & Cashier Accounts Card */}
+      {/* User Accounts Card */}
       <section className="rounded-3xl border border-[#e5dcd2] bg-white p-6 shadow-sm sm:p-8">
         <div className="flex flex-col justify-between gap-2 border-b border-[#f0eae3] pb-5 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-lg font-bold text-[#2b211f]">Staff &amp; Cashier Accounts</h2>
+            <h2 className="text-lg font-bold text-[#2b211f]">User Accounts</h2>
             <p className="mt-1 text-xs text-[#80736d]">
-              Create, activate/deactivate, or remove login accounts for your counter staff.
+              Create, activate/deactivate, or manage login accounts for shop owners and counter staff.
             </p>
           </div>
           <span className="w-fit rounded-full bg-[#feefb8] px-3 py-1 text-xs font-bold text-[#432f2e]">
@@ -69,11 +74,10 @@ export default function StaffManagement({
           </span>
         </div>
 
-        {/* Add New Staff / Cashier Form */}
-        <form action={staffFormAction} className="mt-6 grid gap-4 sm:grid-cols-4">
-          <input type="hidden" name="role" value="cashier" />
+        {/* Add New Account Form */}
+        <form action={staffFormAction} className="mt-6 grid gap-4 sm:grid-cols-5">
           <label className="block">
-            <span className="mb-1.5 block text-xs font-bold text-[#432f2e]">Staff full name</span>
+            <span className="mb-1.5 block text-xs font-bold text-[#432f2e]">Full name</span>
             <input
               name="name"
               required
@@ -92,7 +96,18 @@ export default function StaffManagement({
             />
           </label>
           <label className="block">
-            <span className="mb-1.5 block text-xs font-bold text-[#432f2e]">Temporary password</span>
+            <span className="mb-1.5 block text-xs font-bold text-[#432f2e]">Portal role</span>
+            <select
+              name="role"
+              defaultValue="cashier"
+              className="w-full rounded-xl border border-[#e4dacf] bg-[#fcfaf7] px-3.5 py-2.5 text-sm font-medium text-[#2b211f] outline-none focus:border-[#432f2e]"
+            >
+              <option value="cashier">Cashier</option>
+              <option value="owner">Shop Owner</option>
+            </select>
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-bold text-[#432f2e]">Password</span>
             <input
               name="password"
               type="password"
@@ -108,7 +123,7 @@ export default function StaffManagement({
               disabled={isCreatingStaff}
               className="w-full rounded-xl bg-[#432f2e] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#2b211f] disabled:opacity-50"
             >
-              {isCreatingStaff ? 'Creating...' : '+ Add Cashier'}
+              {isCreatingStaff ? 'Creating...' : '+ Add Account'}
             </button>
           </div>
         </form>
@@ -124,12 +139,79 @@ export default function StaffManagement({
           </p>
         )}
 
+        {/* Inline Edit Owner Panel */}
+        {editingOwner && primaryOwner && (
+          <form
+            action={ownerFormAction}
+            className="mt-6 rounded-2xl border border-[#e5dcd2] bg-[#faf7f2] p-5"
+          >
+            <div className="mb-4 flex items-center justify-between">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#432f2e]">
+                Edit Shop Owner Credentials
+              </p>
+              <button
+                type="button"
+                onClick={() => setEditingOwner(false)}
+                className="text-xs font-bold text-[#80736d] hover:text-[#2b211f]"
+              >
+                Close ✕
+              </button>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-4">
+              <label className="block">
+                <span className="mb-1.5 block text-xs font-bold text-[#432f2e]">Owner name</span>
+                <input
+                  name="name"
+                  defaultValue={primaryOwner.name}
+                  required
+                  className="w-full rounded-xl border border-[#e4dacf] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#432f2e]"
+                />
+              </label>
+              <label className="block">
+                <span className="mb-1.5 block text-xs font-bold text-[#432f2e]">Owner email</span>
+                <input
+                  name="email"
+                  type="email"
+                  defaultValue={primaryOwner.email}
+                  required
+                  className="w-full rounded-xl border border-[#e4dacf] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#432f2e]"
+                />
+              </label>
+              <label className="block">
+                <span className="mb-1.5 block text-xs font-bold text-[#432f2e]">New password (optional)</span>
+                <input
+                  name="password"
+                  type="password"
+                  minLength={8}
+                  placeholder="Leave blank to keep"
+                  className="w-full rounded-xl border border-[#e4dacf] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#432f2e]"
+                />
+              </label>
+              <div className="flex items-end">
+                <button
+                  type="submit"
+                  disabled={isUpdatingOwner}
+                  className="w-full rounded-xl bg-[#432f2e] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#2b211f] disabled:opacity-50"
+                >
+                  {isUpdatingOwner ? 'Saving...' : 'Update Owner'}
+                </button>
+              </div>
+            </div>
+            {ownerState?.error && (
+              <p className="mt-3 text-xs font-semibold text-red-700">{ownerState.error}</p>
+            )}
+            {ownerState?.success && (
+              <p className="mt-3 text-xs font-semibold text-[#4b6333]">✓ {ownerState.success}</p>
+            )}
+          </form>
+        )}
+
         {/* Active Accounts Table */}
         <div className="mt-6 overflow-x-auto rounded-2xl border border-[#eee7df]">
           <table className="w-full min-w-[660px] text-left text-sm">
             <thead className="bg-[#faf7f2] text-[10px] uppercase tracking-wider text-[#8c7f78]">
               <tr>
-                <th className="px-5 py-3.5 font-bold">Staff Name</th>
+                <th className="px-5 py-3.5 font-bold">Name</th>
                 <th className="px-5 py-3.5 font-bold">Login Email</th>
                 <th className="px-5 py-3.5 font-bold">Portal Role</th>
                 <th className="px-5 py-3.5 font-bold">Status</th>
@@ -140,7 +222,7 @@ export default function StaffManagement({
               {initialStaff.length === 0 && (
                 <tr>
                   <td colSpan={5} className="px-5 py-8 text-center text-xs text-[#998b84]">
-                    No staff accounts found in database yet.
+                    No accounts found in database yet.
                   </td>
                 </tr>
               )}
@@ -170,7 +252,13 @@ export default function StaffManagement({
                     </td>
                     <td className="px-5 py-4 text-right">
                       {isOwner ? (
-                        <span className="text-xs font-medium text-[#998b84]">Primary Owner</span>
+                        <button
+                          type="button"
+                          onClick={() => setEditingOwner((prev) => !prev)}
+                          className="rounded-lg border border-[#dfd5ca] bg-[#faf7f2] px-3 py-1.5 text-xs font-bold text-[#432f2e] transition hover:bg-[#f0e8de]"
+                        >
+                          {editingOwner ? 'Close' : 'Edit Profile'}
+                        </button>
                       ) : (
                         <div className="inline-flex items-center gap-2">
                           <button

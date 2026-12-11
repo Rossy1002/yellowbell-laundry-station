@@ -129,3 +129,57 @@ export async function deleteStaffAccount(staffId: string | number) {
     return { error: err instanceof Error ? err.message : 'Unable to remove staff account.' }
   }
 }
+
+export async function updateOwnerAccount(_: SettingsState, formData: FormData): Promise<SettingsState> {
+  const user = await getCurrentUser()
+  const role = (user as { role?: string } | null)?.role
+  if (!user || role !== 'owner') {
+    return { error: 'Only the Shop Owner can update owner credentials.' }
+  }
+
+  const name = readText(formData, 'name', 100)
+  const email = readText(formData, 'email', 120).toLowerCase()
+  const password = readText(formData, 'password', 100)
+
+  if (!name || !email.includes('@')) {
+    return { error: 'Owner name and valid email address are required.' }
+  }
+  if (password && password.length < 8) {
+    return { error: 'New password must be at least 8 characters long.' }
+  }
+
+  try {
+    const payload = await getPayload({ config })
+    const existing = await payload.find({
+      collection: 'users',
+      overrideAccess: true,
+      where: {
+        and: [
+          { email: { equals: email } },
+          { id: { not_equals: user.id } },
+        ],
+      },
+      limit: 1,
+    })
+
+    if (existing.docs.length > 0) {
+      return { error: 'That email address is already used by another account.' }
+    }
+
+    const updateData: Record<string, unknown> = { name, email }
+    if (password) updateData.password = password
+
+    await payload.update({
+      collection: 'users',
+      id: user.id,
+      overrideAccess: true,
+      data: updateData,
+    })
+
+    revalidatePath('/dashboard', 'layout')
+    revalidatePath('/dashboard/shop-settings')
+    return { success: 'Owner account updated successfully.' }
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : 'Unable to update owner account.' }
+  }
+}
