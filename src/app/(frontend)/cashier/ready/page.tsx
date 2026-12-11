@@ -65,7 +65,7 @@ export default async function ReadyForPickupPage() {
                         order.paymentStatus === 'paid' ? 'bg-[#eff4e8] text-[#58713e]' : 'bg-[#feefb8] text-[#432f2e]'
                       }`}
                     >
-                      {order.paymentStatus === 'paid' ? 'Paid' : 'Unpaid (AR)'}
+                      {order.paymentStatus === 'paid' ? 'Paid' : 'Unpaid'}
                     </span>
                   </td>
                   <td className="px-5 py-4">

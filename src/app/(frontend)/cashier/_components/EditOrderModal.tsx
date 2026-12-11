@@ -184,7 +184,7 @@ export default function EditOrderModal({ order }: { order: EditableOrder }) {
                   className="w-full rounded-xl border border-[#d9cec1] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#432f2e]"
                 >
                   <option value="paid">Paid</option>
-                  <option value="unpaid">Unpaid (AR)</option>
+                  <option value="unpaid">Unpaid</option>
                 </select>
               </label>
 
