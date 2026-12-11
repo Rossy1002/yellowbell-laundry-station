@@ -8,7 +8,6 @@ export async function GET() {
   try {
     const payload = await getPayload({ config })
 
-    // 1. Check or create Owner account
     const existingOwner = await payload.find({
       collection: 'users',
       overrideAccess: true,
@@ -30,7 +29,6 @@ export async function GET() {
       })
     }
 
-    // 2. Check or create Cashier account
     const existingCashier = await payload.find({
       collection: 'users',
       overrideAccess: true,
