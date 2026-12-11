@@ -13,7 +13,6 @@ import { Users } from './collections/Users'
 import { Orders } from './collections/Orders'
 import { Expenses } from './collections/Expenses'
 import { ShopSettings } from './globals/ShopSettings'
-import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -24,7 +23,6 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
     },
-    prodMigrations: migrations,
   }),
   editor: lexicalEditor({}),
   admin: {
