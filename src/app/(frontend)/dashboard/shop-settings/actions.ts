@@ -1,6 +1,7 @@
 'use server'
 
 import config from '@payload-config'
+import { revalidatePath } from 'next/cache'
 import { getPayload } from 'payload'
 import { getCurrentUser } from '@/lib/app-auth'
 
@@ -38,4 +39,73 @@ export async function updateShopSettings(_: SettingsState, formData: FormData): 
   } catch {
     return { error: 'We could not save your settings. Please try again.' }
   }
+}
+
+export async function createStaffAccount(_: SettingsState, formData: FormData): Promise<SettingsState> {
+  const user = await getCurrentUser()
+  const role = (user as { role?: string } | null)?.role
+  if (!user || role !== 'owner') {
+    return { error: 'Only the Shop Owner can create staff accounts.' }
+  }
+
+  const name = readText(formData, 'name', 100)
+  const email = readText(formData, 'email', 120).toLowerCase()
+  const password = readText(formData, 'password', 100)
+  const staffRole = readText(formData, 'role', 20) || 'cashier'
+
+  if (!name || !email.includes('@')) {
+    return { error: 'Full name and a valid email address are required.' }
+  }
+  if (password.length < 8) {
+    return { error: 'Password must be at least 8 characters long.' }
+  }
+  if (!['cashier', 'owner'].includes(staffRole)) {
+    return { error: 'Invalid role selected.' }
+  }
+
+  try {
+    const payload = await getPayload({ config })
+    const existing = await payload.find({
+      collection: 'users',
+      overrideAccess: true,
+      where: { email: { equals: email } },
+      limit: 1,
+    })
+
+    if (existing.docs.length > 0) {
+      return { error: 'An account with that email already exists.' }
+    }
+
+    await payload.create({
+      collection: 'users',
+      overrideAccess: true,
+      data: {
+        name,
+        email,
+        password,
+        role: staffRole as 'cashier' | 'owner',
+        isActive: true,
+      },
+    })
+
+    revalidatePath('/dashboard/shop-settings')
+    return { success: `Account created for ${name} (${email}).` }
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : 'Unable to create staff account.' }
+  }
+}
+
+export async function toggleStaffStatus(staffId: string | number, nextActive: boolean) {
+  const user = await getCurrentUser()
+  const role = (user as { role?: string } | null)?.role
+  if (!user || role !== 'owner') return
+
+  const payload = await getPayload({ config })
+  await payload.update({
+    collection: 'users',
+    id: staffId,
+    overrideAccess: true,
+    data: { isActive: nextActive },
+  })
+  revalidatePath('/dashboard/shop-settings')
 }

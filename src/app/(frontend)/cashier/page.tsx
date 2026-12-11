@@ -3,16 +3,35 @@ import { getPayload } from 'payload'
 import PageHeader from '../dashboard/_components/PageHeader'
 import NewOrderForm from './_components/NewOrderForm'
 import { updateOrderStatusAction } from './actions'
+
 export const dynamic = 'force-dynamic'
 
 export default async function CashierDashboardPage() {
-  const payload = await getPayload({ config })
-  const { docs: orders } = await payload.find({
-    collection: 'orders',
-    overrideAccess: true,
-    sort: '-createdAt',
-    limit: 25,
-  })
+  let orders: Array<{
+    id: string | number
+    orderNumber: string
+    customerName: string
+    deliveryAddress?: string | null
+    serviceSummary: string
+    fulfillment: 'walk-in' | 'delivery'
+    totalAmount: number
+    paymentStatus: 'paid' | 'unpaid'
+    orderStatus: 'washing' | 'ready' | 'delivering' | 'completed'
+  }> = []
+  let loadError = ''
+
+  try {
+    const payload = await getPayload({ config })
+    const res = await payload.find({
+      collection: 'orders',
+      overrideAccess: true,
+      sort: '-createdAt',
+      limit: 25,
+    })
+    orders = res.docs as typeof orders
+  } catch (err) {
+    loadError = err instanceof Error ? err.message : String(err)
+  }
 
   const paidTotal = orders
     .filter((o) => o.paymentStatus === 'paid')
@@ -36,6 +55,12 @@ export default async function CashierDashboardPage() {
         title="Yellowbell Counter POS."
         description="Encode walk-in or free delivery laundry orders and update load statuses."
       />
+
+      {loadError && (
+        <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-medium text-red-800">
+          Orders load error: {loadError}
+        </div>
+      )}
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {shiftCards.map((card) => (
