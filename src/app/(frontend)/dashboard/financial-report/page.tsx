@@ -1,22 +1,171 @@
+import config from '@payload-config'
+import { getPayload } from 'payload'
 import PageHeader from '../_components/PageHeader'
 
-export default function FinancialReportPage() {
+export const dynamic = 'force-dynamic'
+
+export default async function FinancialReportPage() {
+  const payload = await getPayload({ config })
+  const [ordersRes, expensesRes] = await Promise.all([
+    payload.find({
+      collection: 'orders',
+      overrideAccess: true,
+      limit: 500,
+    }),
+    payload.find({
+      collection: 'expenses',
+      overrideAccess: true,
+      limit: 500,
+    }),
+  ])
+
+  const orders = ordersRes.docs
+  const expenses = expensesRes.docs
+
+  const now = new Date()
+  const monthYearLabel = now.toLocaleDateString('en-PH', { month: 'long', year: 'numeric' })
+  const currentMonthPrefix = now.toISOString().slice(0, 7)
+
+  const monthOrders = orders.filter((o) => String(o.createdAt || '').startsWith(currentMonthPrefix))
+  const monthExpenses = expenses.filter((e) => String(e.expenseDate || '').startsWith(currentMonthPrefix))
+
+  // Use current month if records exist, otherwise show all recorded entries
+  const scopedOrders = monthOrders.length > 0 ? monthOrders : orders
+  const scopedExpenses = monthExpenses.length > 0 ? monthExpenses : expenses
+
+  const walkInRevenue = scopedOrders
+    .filter((o) => o.paymentStatus === 'paid' && o.fulfillment !== 'delivery')
+    .reduce((sum, o) => sum + Number(o.totalAmount || 0), 0)
+
+  const deliveryOrdersRevenue = scopedOrders
+    .filter((o) => o.paymentStatus === 'paid' && o.fulfillment === 'delivery')
+    .reduce((sum, o) => sum + Number(o.totalAmount || 0), 0)
+
+  const unpaidReceivables = scopedOrders
+    .filter((o) => o.paymentStatus === 'unpaid')
+    .reduce((sum, o) => sum + Number(o.totalAmount || 0), 0)
+
+  const grossCollectedRevenue = walkInRevenue + deliveryOrdersRevenue
+
+  const sumExpenseByCategory = (keys: string[]) =>
+    scopedExpenses
+      .filter((e) => keys.includes(String(e.category)))
+      .reduce((sum, e) => sum + Number(e.amount || 0), 0)
+
+  const suppliesCost = sumExpenseByCategory(['supplies'])
+  const payrollCost = sumExpenseByCategory(['payroll'])
+  const electricityCost = sumExpenseByCategory(['electricity'])
+  const waterLpgCost = sumExpenseByCategory(['utilities'])
+  const fuelCost = sumExpenseByCategory(['fuel'])
+  const maintenanceMiscCost = sumExpenseByCategory(['maintenance', 'misc', 'rent'])
+
+  const totalOperatingExpenses =
+    suppliesCost + payrollCost + electricityCost + waterLpgCost + fuelCost + maintenanceMiscCost
+
+  const netProfit = grossCollectedRevenue - totalOperatingExpenses
+  const netMargin = grossCollectedRevenue > 0 ? ((netProfit / grossCollectedRevenue) * 100).toFixed(1) : '0.0'
+
+  // All-time totals for comparison card
+  const allTimeRevenue = orders
+    .filter((o) => o.paymentStatus === 'paid')
+    .reduce((sum, o) => sum + Number(o.totalAmount || 0), 0)
+  const allTimeExpenses = expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0)
+  const allTimeNet = allTimeRevenue - allTimeExpenses
+
+  const expenseLines = [
+    ['Laundry Detergent Supply', suppliesCost],
+    ['Staff Payroll', payrollCost],
+    ['Electricity Bill', electricityCost],
+    ['Water & LPG', waterLpgCost],
+    ['Delivery Fuel', fuelCost],
+    ['Machine Maintenance & Petty Cash', maintenanceMiscCost],
+  ] as const
+
   return (
     <>
-      <PageHeader eyebrow="June 2026" title="Financial Report" description="A clear view of profitability, cash flow, and monthly performance." action={<button className="rounded-xl border border-[#d9cec3] bg-white px-4 py-3 text-xs font-bold">Export PDF</button>} />
+      <PageHeader
+        eyebrow={monthYearLabel}
+        title="Financial Report"
+        description="Live profitability, cash flow, and operating expense statement from recorded shop transactions."
+      />
+
       <section className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
         <article className="rounded-2xl border border-[#e5dcd2] bg-white p-6 sm:p-8">
-          <div className="flex items-start justify-between"><div><p className="text-xs font-bold uppercase tracking-wider text-[#998b84]">Profit & loss</p><h2 className="mt-2 text-2xl font-bold">June 1—30, 2026</h2></div><span className="rounded-xl bg-[#feefb8] px-3 py-2 text-xs font-bold text-[#432f2e]">Healthy</span></div>
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-[#998b84]">Profit &amp; loss</p>
+              <h2 className="mt-2 text-2xl font-bold">{monthYearLabel}</h2>
+            </div>
+            <span
+              className={`rounded-xl px-3 py-2 text-xs font-bold ${
+                netProfit >= 0 ? 'bg-[#feefb8] text-[#432f2e]' : 'bg-red-100 text-red-800'
+              }`}
+            >
+              {netProfit >= 0 ? 'Profitable' : 'Deficit'}
+            </span>
+          </div>
+
           <div className="mt-8 space-y-1 text-sm">
-            {[['Service revenue','₱231,620'],['Delivery fees','₱11,300'],['Other income','₱6,000']].map(([label,value]) => <div key={label} className="flex justify-between border-b border-[#f0eae4] py-3"><span className="text-[#746863]">{label}</span><b>{value}</b></div>)}
-            <div className="flex justify-between py-4 text-base"><b>Gross revenue</b><b>₱248,920</b></div>
-            {[['Cost of supplies','(₱18,950)'],['Payroll','(₱38,000)'],['Utilities','(₱22,780)'],['Operations & other','(₱15,010)']].map(([label,value]) => <div key={label} className="flex justify-between border-b border-[#f0eae4] py-3"><span className="text-[#746863]">{label}</span><b>{value}</b></div>)}
-            <div className="mt-4 flex justify-between rounded-xl bg-[#432f2e] px-4 py-4 text-base text-white"><b>Net profit</b><b>₱117,700</b></div>
+            <div className="flex justify-between border-b border-[#f0eae4] py-3">
+              <span className="text-[#746863]">Walk-in laundry revenue (Paid)</span>
+              <b>₱{walkInRevenue.toLocaleString()}</b>
+            </div>
+            <div className="flex justify-between border-b border-[#f0eae4] py-3">
+              <span className="text-[#746863]">Pickup &amp; delivery laundry revenue (Paid)</span>
+              <b>₱{deliveryOrdersRevenue.toLocaleString()}</b>
+            </div>
+            <div className="flex justify-between border-b border-[#f0eae4] py-3">
+              <span className="text-[#746863]">Unpaid receivables (Not yet collected)</span>
+              <span className="font-semibold text-[#80736d]">₱{unpaidReceivables.toLocaleString()}</span>
+            </div>
+
+            <div className="flex justify-between py-4 text-base">
+              <b>Gross collected revenue</b>
+              <b>₱{grossCollectedRevenue.toLocaleString()}</b>
+            </div>
+
+            {expenseLines.map(([label, value]) => (
+              <div key={label} className="flex justify-between border-b border-[#f0eae4] py-3">
+                <span className="text-[#746863]">{label}</span>
+                <b>(₱{value.toLocaleString()})</b>
+              </div>
+            ))}
+
+            <div className="mt-4 flex justify-between rounded-xl bg-[#432f2e] px-4 py-4 text-base text-white">
+              <b>Net profit</b>
+              <b>
+                {netProfit < 0 ? '-' : ''}₱{Math.abs(netProfit).toLocaleString()}
+              </b>
+            </div>
           </div>
         </article>
+
         <div className="space-y-5">
-          <article className="rounded-2xl bg-[#c4dae8] p-6"><p className="text-xs font-bold uppercase tracking-wider text-[#432f2e]/60">Net margin</p><p className="mt-4 text-5xl font-bold tracking-tight">47.3%</p><p className="mt-2 text-xs text-[#432f2e]/65">Up 5.8 percentage points</p></article>
-          <article className="rounded-2xl border border-[#e5dcd2] bg-white p-6"><h2 className="text-sm font-bold">Quarterly comparison</h2><div className="mt-6 space-y-5">{[['Revenue','₱684,230','+14.2%'],['Expenses','₱286,410','+5.1%'],['Net profit','₱397,820','+22.0%']].map(([label,value,change]) => <div key={label} className="flex items-end justify-between border-b border-[#eee7df] pb-4"><div><p className="text-xs text-[#998b84]">{label}</p><b className="mt-1 block text-lg">{value}</b></div><span className="rounded-full bg-[#edf4e8] px-2 py-1 text-xs font-bold text-[#5e7645]">{change}</span></div>)}</div></article>
+          <article className="rounded-2xl bg-[#c4dae8] p-6">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#432f2e]/60">Net margin</p>
+            <p className="mt-4 text-5xl font-bold tracking-tight">{netMargin}%</p>
+            <p className="mt-2 text-xs text-[#432f2e]/65">Based on collected revenue less operating costs</p>
+          </article>
+
+          <article className="rounded-2xl border border-[#e5dcd2] bg-white p-6">
+            <h2 className="text-sm font-bold">Cumulative Shop Totals</h2>
+            <p className="mt-1 text-xs text-[#998b84]">All recorded transactions in Supabase</p>
+            <div className="mt-6 space-y-5">
+              {[
+                ['Total Collected Revenue', `₱${allTimeRevenue.toLocaleString()}`, `${orders.filter((o) => o.paymentStatus === 'paid').length} paid orders`],
+                ['Total Recorded Expenses', `₱${allTimeExpenses.toLocaleString()}`, `${expenses.length} entries`],
+                ['Cumulative Net Profit', `${allTimeNet < 0 ? '-' : ''}₱${Math.abs(allTimeNet).toLocaleString()}`, 'Live balance'],
+              ].map(([label, value, tag]) => (
+                <div key={label} className="flex items-end justify-between border-b border-[#eee7df] pb-4 last:border-none last:pb-0">
+                  <div>
+                    <p className="text-xs text-[#998b84]">{label}</p>
+                    <b className="mt-1 block text-lg">{value}</b>
+                  </div>
+                  <span className="rounded-full bg-[#edf4e8] px-2.5 py-1 text-xs font-bold text-[#5e7645]">{tag}</span>
+                </div>
+              ))}
+            </div>
+          </article>
         </div>
       </section>
     </>

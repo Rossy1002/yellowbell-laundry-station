@@ -1,28 +1,179 @@
+import config from '@payload-config'
+import Link from 'next/link'
+import { getPayload } from 'payload'
 import PageHeader from '../_components/PageHeader'
 
-const rows = [
-  ['YB-1098', 'Maria Santos', 'Jun 24, 10:42 AM', 'Wash & Fold', '₱1,240', 'Ready'],
-  ['YB-1097', 'Paolo Reyes', 'Jun 24, 9:18 AM', 'Dry Cleaning', '₱860', 'In progress'],
-  ['YB-1096', 'Anne Cruz', 'Jun 23, 4:35 PM', 'Pickup & Delivery', '₱1,780', 'For pickup'],
-  ['YB-1095', 'J. Villanueva', 'Jun 23, 2:10 PM', 'Wash & Fold', '₱940', 'Completed'],
-  ['YB-1094', 'Lara Lim', 'Jun 23, 11:52 AM', 'Self Service', '₱360', 'Completed'],
-  ['YB-1093', 'Carlo Garcia', 'Jun 22, 5:06 PM', 'Dry Cleaning', '₱1,120', 'Completed'],
-  ['YB-1092', 'Mina Chua', 'Jun 22, 1:41 PM', 'Wash & Fold', '₱760', 'Completed'],
-]
+export const dynamic = 'force-dynamic'
 
-export default function SalesOrdersPage() {
+const STATUS_META: Record<string, { label: string; badge: string }> = {
+  washing: { label: 'Washing / In Progress', badge: 'bg-[#feefb8] text-[#432f2e]' },
+  ready: { label: 'Ready for Pickup', badge: 'bg-[#c4dae8] text-[#2b211f]' },
+  delivering: { label: 'Out for Delivery', badge: 'bg-[#e8dff5] text-[#3f2c59]' },
+  completed: { label: 'Completed', badge: 'bg-[#eef3e9] text-[#607748]' },
+}
+
+export default async function SalesOrdersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string; q?: string }>
+}) {
+  const { status = 'all', q = '' } = await searchParams
+  const queryText = q.trim().toLowerCase()
+
+  const payload = await getPayload({ config })
+  const res = await payload.find({
+    collection: 'orders',
+    overrideAccess: true,
+    sort: '-createdAt',
+    limit: 300,
+  })
+
+  const allOrders = res.docs
+  const todayIso = new Date().toISOString().split('T')[0]
+
+  const todaysOrders = allOrders.filter((o) => String(o.createdAt || '').startsWith(todayIso))
+  const todaysSales = todaysOrders.reduce((sum, o) => sum + Number(o.totalAmount || 0), 0)
+  const inProgressCount = allOrders.filter((o) => o.orderStatus !== 'completed').length
+  const avgOrder =
+    allOrders.length > 0
+      ? Math.round(allOrders.reduce((sum, o) => sum + Number(o.totalAmount || 0), 0) / allOrders.length)
+      : 0
+
+  const filteredOrders = allOrders.filter((order) => {
+    const matchesStatus =
+      status === 'all'
+        ? true
+        : status === 'in-progress'
+          ? order.orderStatus === 'washing' || order.orderStatus === 'delivering'
+          : order.orderStatus === status
+
+    const matchesSearch =
+      !queryText ||
+      String(order.orderNumber || '').toLowerCase().includes(queryText) ||
+      String(order.customerName || '').toLowerCase().includes(queryText) ||
+      String(order.serviceSummary || '').toLowerCase().includes(queryText)
+
+    return matchesStatus && matchesSearch
+  })
+
+  const filterTabs = [
+    { key: 'all', label: `All orders (${allOrders.length})` },
+    {
+      key: 'in-progress',
+      label: `In progress (${allOrders.filter((o) => o.orderStatus === 'washing' || o.orderStatus === 'delivering').length})`,
+    },
+    { key: 'ready', label: `Ready (${allOrders.filter((o) => o.orderStatus === 'ready').length})` },
+    { key: 'completed', label: `Completed (${allOrders.filter((o) => o.orderStatus === 'completed').length})` },
+  ]
+
   return (
     <>
-      <PageHeader eyebrow="Operations" title="Sales & Orders" description="Track every laundry order from intake to customer pickup." action={<button className="rounded-xl bg-[#432f2e] px-4 py-3 text-xs font-bold text-white">+ New order</button>} />
+      <PageHeader
+        eyebrow="Operations"
+        title="Sales & Orders"
+        description="Live laundry orders synced directly with the Cashier counter portal."
+      />
+
       <div className="mb-5 grid gap-4 sm:grid-cols-3">
-        {[['Today’s sales','₱12,480','18 orders'],['Orders in progress','24','6 due today'],['Average order','₱645','+8.2% this month']].map(([label,value,note]) => <article key={label} className="rounded-2xl border border-[#e5dcd2] bg-white p-5"><p className="text-xs font-bold uppercase tracking-wider text-[#998b84]">{label}</p><p className="mt-4 text-3xl font-bold tracking-tight">{value}</p><p className="mt-1 text-xs text-[#80736d]">{note}</p></article>)}
+        {[
+          ['Today’s sales', `₱${todaysSales.toLocaleString()}`, `${todaysOrders.length} orders today`],
+          ['Active loads', `${inProgressCount}`, 'washing, ready, or out for delivery'],
+          ['Average order', `₱${avgOrder.toLocaleString()}`, `across ${allOrders.length} total orders`],
+        ].map(([label, value, note]) => (
+          <article key={label} className="rounded-2xl border border-[#e5dcd2] bg-white p-5">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#998b84]">{label}</p>
+            <p className="mt-4 text-3xl font-bold tracking-tight">{value}</p>
+            <p className="mt-1 text-xs text-[#80736d]">{note}</p>
+          </article>
+        ))}
       </div>
+
       <section className="overflow-hidden rounded-2xl border border-[#e5dcd2] bg-white">
         <div className="flex flex-col gap-3 border-b border-[#eee7df] p-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex gap-2">{['All orders','In progress','Ready','Completed'].map((filter, index) => <button key={filter} className={`rounded-lg px-3 py-2 text-xs font-bold ${index === 0 ? 'bg-[#432f2e] text-white' : 'bg-[#f5f0ea] text-[#776a64]'}`}>{filter}</button>)}</div>
-          <input aria-label="Search orders" placeholder="Search orders…" className="rounded-xl border border-[#e4dacf] px-4 py-2.5 text-xs outline-none focus:border-[#432f2e]" />
+          <div className="flex flex-wrap gap-2">
+            {filterTabs.map((tab) => {
+              const active = status === tab.key
+              const href = tab.key === 'all' ? '/dashboard/sales-orders' : `/dashboard/sales-orders?status=${tab.key}`
+              return (
+                <Link
+                  key={tab.key}
+                  href={href}
+                  className={`rounded-lg px-3 py-2 text-xs font-bold transition ${
+                    active ? 'bg-[#432f2e] text-white' : 'bg-[#f5f0ea] text-[#776a64] hover:bg-[#ebe3d9]'
+                  }`}
+                >
+                  {tab.label}
+                </Link>
+              )
+            })}
+          </div>
+
+          <form method="GET" action="/dashboard/sales-orders" className="flex gap-2">
+            {status !== 'all' && <input type="hidden" name="status" value={status} />}
+            <input
+              name="q"
+              defaultValue={q}
+              aria-label="Search orders"
+              placeholder="Search order # or customer…"
+              className="rounded-xl border border-[#e4dacf] px-4 py-2.5 text-xs outline-none focus:border-[#432f2e]"
+            />
+          </form>
         </div>
-        <div className="overflow-x-auto"><table className="w-full min-w-[800px] text-left text-sm"><thead className="bg-[#faf7f2] text-[10px] uppercase tracking-wider text-[#998b84]"><tr>{['Order','Customer','Date','Service','Amount','Status'].map((h) => <th key={h} className="px-5 py-3">{h}</th>)}</tr></thead><tbody>{rows.map((row) => <tr key={row[0]} className="border-t border-[#f0eae3]">{row.map((cell,index) => <td key={cell} className={`px-5 py-4 ${index === 0 || index === 4 ? 'font-bold' : index === 2 || index === 3 ? 'text-[#80736d]' : ''}`}>{index === 5 ? <span className="rounded-full bg-[#eef3e9] px-2.5 py-1 text-xs font-bold text-[#607748]">{cell}</span> : cell}</td>)}</tr>)}</tbody></table></div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[840px] text-left text-sm">
+            <thead className="bg-[#faf7f2] text-[10px] uppercase tracking-wider text-[#998b84]">
+              <tr>
+                {['Order', 'Customer', 'Date', 'Service', 'Fulfillment', 'Payment', 'Amount', 'Status'].map((h) => (
+                  <th key={h} className="px-5 py-3">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {filteredOrders.length === 0 && (
+                <tr>
+                  <td colSpan={8} className="px-6 py-8 text-center text-xs text-[#998b84]">
+                    No orders match the current filter.
+                  </td>
+                </tr>
+              )}
+              {filteredOrders.map((order) => {
+                const statusInfo = STATUS_META[String(order.orderStatus)] || {
+                  label: String(order.orderStatus),
+                  badge: 'bg-[#eef3e9] text-[#607748]',
+                }
+                const formattedDate = order.createdAt
+                  ? new Date(order.createdAt).toLocaleString('en-PH', {
+                      month: 'short',
+                      day: 'numeric',
+                      hour: 'numeric',
+                      minute: '2-digit',
+                    })
+                  : '—'
+                return (
+                  <tr key={order.id} className="border-t border-[#f0eae3]">
+                    <td className="px-5 py-4 font-bold">{order.orderNumber}</td>
+                    <td className="px-5 py-4 font-medium">{order.customerName}</td>
+                    <td className="px-5 py-4 text-xs text-[#80736d]">{formattedDate}</td>
+                    <td className="px-5 py-4 text-xs text-[#80736d]">{order.serviceSummary}</td>
+                    <td className="px-5 py-4 text-xs font-semibold">
+                      {order.fulfillment === 'delivery' ? 'Free Delivery' : 'Walk-in'}
+                    </td>
+                    <td className="px-5 py-4 text-xs font-bold uppercase text-[#594542]">{order.paymentStatus}</td>
+                    <td className="px-5 py-4 font-bold">₱{Number(order.totalAmount).toLocaleString()}</td>
+                    <td className="px-5 py-4">
+                      <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${statusInfo.badge}`}>
+                        {statusInfo.label}
+                      </span>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
       </section>
     </>
   )

@@ -12,8 +12,11 @@ function revalidateCashierAndOwner() {
   revalidatePath('/cashier/orders')
   revalidatePath('/cashier/ready')
   revalidatePath('/cashier/deliveries')
+  revalidatePath('/cashier/expenses')
   revalidatePath('/dashboard')
-  revalidatePath('/dashboard/sales')
+  revalidatePath('/dashboard/sales-orders')
+  revalidatePath('/dashboard/expenses')
+  revalidatePath('/dashboard/financial-report')
 }
 
 export async function cashierLogoutAction() {
@@ -123,7 +126,6 @@ export async function updateOrderDetailsAction(formData: FormData) {
     overrideAccess: true,
   })
 
-  // Prevent editing already completed orders
   if (existing?.orderStatus === 'completed') return
 
   await payload.update({
@@ -152,12 +154,9 @@ export async function createCashierExpenseAction(formData: FormData) {
   if (!user) redirect('/login')
 
   const title = String(formData.get('title') || '').trim()
-  const category = String(formData.get('category') || 'supplies') as
-    | 'supplies'
-    | 'utilities'
-    | 'rent'
-    | 'maintenance'
-    | 'misc'
+  const rawCategory = String(formData.get('category') || 'supplies')
+  const allowedCashierCategories = ['electricity', 'utilities', 'supplies', 'fuel', 'maintenance', 'misc']
+  const category = allowedCashierCategories.includes(rawCategory) ? rawCategory : 'misc'
   const amount = Number(formData.get('amount') || 0)
   const notes = String(formData.get('notes') || '').trim()
 
@@ -169,7 +168,7 @@ export async function createCashierExpenseAction(formData: FormData) {
     overrideAccess: true,
     data: {
       title,
-      category,
+      category: category as never,
       amount,
       expenseDate: new Date().toISOString().split('T')[0],
       notes,
