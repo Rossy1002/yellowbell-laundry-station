@@ -1,37 +1,33 @@
 import config from '@payload-config'
+import Link from 'next/link'
 import { getPayload } from 'payload'
 import PageHeader from '../dashboard/_components/PageHeader'
-import NewOrderForm from './_components/NewOrderForm'
 import { updateOrderStatusAction } from './actions'
 
 export const dynamic = 'force-dynamic'
 
-export default async function CashierDashboardPage() {
-  let orders: Array<{
-    id: string | number
-    orderNumber: string
-    customerName: string
-    deliveryAddress?: string | null
-    serviceSummary: string
-    fulfillment: 'walk-in' | 'delivery'
-    totalAmount: number
-    paymentStatus: 'paid' | 'unpaid'
-    orderStatus: 'washing' | 'ready' | 'delivering' | 'completed'
-  }> = []
-  let loadError = ''
+type OrderRow = {
+  id: string | number
+  orderNumber: string
+  customerName: string
+  deliveryAddress?: string | null
+  serviceSummary: string
+  fulfillment: 'walk-in' | 'delivery'
+  totalAmount: number
+  paymentStatus: 'paid' | 'unpaid'
+  orderStatus: 'washing' | 'ready' | 'delivering' | 'completed'
+  createdAt?: string
+}
 
-  try {
-    const payload = await getPayload({ config })
-    const res = await payload.find({
-      collection: 'orders',
-      overrideAccess: true,
-      sort: '-createdAt',
-      limit: 25,
-    })
-    orders = res.docs as typeof orders
-  } catch (err) {
-    loadError = err instanceof Error ? err.message : String(err)
-  }
+export default async function CashierDashboardPage() {
+  const payload = await getPayload({ config })
+  const res = await payload.find({
+    collection: 'orders',
+    overrideAccess: true,
+    sort: '-createdAt',
+    limit: 100,
+  })
+  const orders = res.docs as OrderRow[]
 
   const paidTotal = orders
     .filter((o) => o.paymentStatus === 'paid')
@@ -39,28 +35,46 @@ export default async function CashierDashboardPage() {
 
   const unpaidOrders = orders.filter((o) => o.paymentStatus === 'unpaid')
   const unpaidTotal = unpaidOrders.reduce((sum, o) => sum + Number(o.totalAmount || 0), 0)
-  const activeLoads = orders.filter((o) => o.orderStatus !== 'completed').length
+
+  const activeOrders = orders.filter((o) => o.orderStatus !== 'completed')
+  const recentFiveActive = activeOrders.slice(0, 5)
+  const readyCount = orders.filter((o) => o.orderStatus === 'ready').length
+  const deliveryCount = orders.filter((o) => o.fulfillment === 'delivery' && o.orderStatus !== 'completed').length
+
+  // Build 7-day daily sales & order count chart data
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date()
+    d.setDate(d.getDate() - (6 - i))
+    const iso = d.toISOString().split('T')[0]
+    const label = d.toLocaleDateString('en-PH', { weekday: 'short', month: 'short', day: 'numeric' })
+    const dayOrders = orders.filter((o) => (o.createdAt || '').startsWith(iso))
+    const revenue = dayOrders.reduce((sum, o) => sum + Number(o.totalAmount || 0), 0)
+    return { iso, label, count: dayOrders.length, revenue }
+  })
+  const maxRevenue = Math.max(...days.map((d) => d.revenue), 200)
 
   const shiftCards = [
-    { label: 'Total Orders Logged', value: `${orders.length}`, note: 'recorded in system', tone: 'bg-[#432f2e] text-white' },
-    { label: 'Active Loads', value: `${activeLoads}`, note: 'washing / ready / delivery', tone: 'bg-[#c4dae8] text-[#2b211f]' },
-    { label: 'Cash / Paid Collected', value: `₱${paidTotal.toLocaleString()}`, note: 'paid orders', tone: 'bg-[#feefb8] text-[#2b211f]' },
-    { label: 'For Collection (AR)', value: `₱${unpaidTotal.toLocaleString()}`, note: `${unpaidOrders.length} unpaid orders`, tone: 'bg-white text-[#2b211f]' },
+    { label: 'Active Loads', value: `${activeOrders.length}`, note: 'washing / ready / delivery', tone: 'bg-[#432f2e] text-white' },
+    { label: 'Ready for Pickup', value: `${readyCount}`, note: 'awaiting customer pickup', tone: 'bg-[#c4dae8] text-[#2b211f]' },
+    { label: 'For Delivery', value: `${deliveryCount}`, note: 'active delivery orders', tone: 'bg-[#feefb8] text-[#2b211f]' },
+    { label: 'Cash / Paid Collected', value: `₱${paidTotal.toLocaleString()}`, note: `₱${unpaidTotal.toLocaleString()} unpaid AR`, tone: 'bg-white text-[#2b211f]' },
   ]
 
   return (
     <>
-      <PageHeader
-        eyebrow="Counter Operations"
-        title="Yellowbell Counter POS."
-        description="Encode walk-in or free delivery laundry orders and update load statuses."
-      />
-
-      {loadError && (
-        <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-medium text-red-800">
-          Orders load error: {loadError}
-        </div>
-      )}
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <PageHeader
+          eyebrow="Counter Operations"
+          title="Counter Overview."
+          description="Monitor daily shop activity, track active laundry loads, and manage counter queues."
+        />
+        <Link
+          href="/cashier/new-order"
+          className="inline-flex items-center gap-2 rounded-2xl bg-[#432f2e] px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#2b211f]"
+        >
+          + New Order
+        </Link>
+      </div>
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {shiftCards.map((card) => (
@@ -72,33 +86,81 @@ export default async function CashierDashboardPage() {
         ))}
       </section>
 
-      <section className="mt-6">
-        <NewOrderForm />
+      {/* 7-Day Orders & Sales Graph */}
+      <section className="mt-6 rounded-2xl border border-[#e5dcd2] bg-white p-6 shadow-[0_8px_30px_rgba(67,47,46,.04)]">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-bold text-[#2b211f]">7-Day Counter Volume &amp; Sales</h2>
+            <p className="mt-1 text-xs text-[#998b84]">Daily order totals recorded over the past 7 days</p>
+          </div>
+          <span className="rounded-full bg-[#faf7f2] px-3 py-1 text-xs font-bold text-[#594542]">
+            {orders.length} Total Logged Orders
+          </span>
+        </div>
+
+        <div className="grid h-48 grid-cols-7 items-end gap-3 border-b border-[#efe8df] pb-3">
+          {days.map((day) => {
+            const heightPct = day.revenue > 0 ? Math.max(14, Math.round((day.revenue / maxRevenue) * 100)) : 6
+            return (
+              <div key={day.iso} className="flex h-full flex-col items-center justify-end gap-2">
+                <span className="text-[11px] font-bold text-[#432f2e]">
+                  {day.revenue > 0 ? `₱${day.revenue.toLocaleString()}` : '₱0'}
+                </span>
+                <div
+                  title={`${day.label}: ${day.count} order(s) • ₱${day.revenue.toLocaleString()}`}
+                  style={{ height: `${heightPct}%` }}
+                  className={`w-full max-w-[44px] rounded-t-xl transition-all ${
+                    day.revenue > 0 ? 'bg-[#432f2e]' : 'bg-[#efe8df]'
+                  }`}
+                />
+              </div>
+            )
+          })}
+        </div>
+        <div className="mt-3 grid grid-cols-7 gap-3 text-center">
+          {days.map((day) => (
+            <div key={day.iso}>
+              <p className="text-[11px] font-bold text-[#594542]">{day.label.split(',')[0]}</p>
+              <p className="text-[10px] text-[#998b84]">{day.count} ord</p>
+            </div>
+          ))}
+        </div>
       </section>
 
+      {/* 5 Recent Active Orders (Completed orders automatically disappear here) */}
       <section className="mt-6 overflow-hidden rounded-2xl border border-[#e5dcd2] bg-white shadow-[0_8px_30px_rgba(67,47,46,.04)]">
-        <div className="border-b border-[#eee7df] px-5 py-5 sm:px-6">
-          <h2 className="text-sm font-bold">Order Queue &amp; Status Updates</h2>
-          <p className="mt-1 text-xs text-[#998b84]">Update laundry progress or mark unpaid orders as collected</p>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eee7df] px-5 py-5 sm:px-6">
+          <div>
+            <h2 className="text-sm font-bold">5 Recent Active Orders</h2>
+            <p className="mt-1 text-xs text-[#998b84]">
+              Latest ongoing laundry loads (completed orders are automatically moved to All Orders)
+            </p>
+          </div>
+          <Link href="/cashier/orders" className="text-xs font-bold text-[#432f2e] underline-offset-4 hover:underline">
+            View All Orders →
+          </Link>
         </div>
+
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-sm">
             <thead className="bg-[#faf7f2] text-[10px] uppercase tracking-[0.14em] text-[#998b84]">
               <tr>
-                {['Order #', 'Customer', 'Service Details', 'Fulfillment', 'Total', 'Payment', 'Status Action'].map((h) => (
-                  <th key={h} className="px-5 py-3 font-bold">{h}</th>
+                {['Order #', 'Customer', 'Service Details', 'Fulfillment', 'Total', 'Payment', 'Quick Action'].map((h) => (
+                  <th key={h} className="px-5 py-3 font-bold">
+                    {h}
+                  </th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {orders.length === 0 && (
+              {recentFiveActive.length === 0 && (
                 <tr>
                   <td colSpan={7} className="px-6 py-8 text-center text-xs text-[#998b84]">
-                    No laundry orders recorded yet. Use the form above to encode the first order.
+                    No active laundry orders right now. Click <strong>+ New Order</strong> to record one.
                   </td>
                 </tr>
               )}
-              {orders.map((order) => (
+              {recentFiveActive.map((order) => (
                 <tr key={order.id} className="border-t border-[#f0eae3]">
                   <td className="px-5 py-4 font-bold">{order.orderNumber}</td>
                   <td className="px-5 py-4">
@@ -111,9 +173,11 @@ export default async function CashierDashboardPage() {
                   </td>
                   <td className="px-5 py-4 font-bold">₱{Number(order.totalAmount).toLocaleString()}</td>
                   <td className="px-5 py-4">
-                    <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${
-                      order.paymentStatus === 'paid' ? 'bg-[#eff4e8] text-[#58713e]' : 'bg-[#feefb8] text-[#432f2e]'
-                    }`}>
+                    <span
+                      className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                        order.paymentStatus === 'paid' ? 'bg-[#eff4e8] text-[#58713e]' : 'bg-[#feefb8] text-[#432f2e]'
+                      }`}
+                    >
                       {order.paymentStatus === 'paid' ? 'Paid' : 'Unpaid (AR)'}
                     </span>
                   </td>
@@ -128,29 +192,26 @@ export default async function CashierDashboardPage() {
                           </button>
                         </form>
                       )}
-                      {order.orderStatus !== 'completed' && (
-                        <form action={updateOrderStatusAction}>
-                          <input type="hidden" name="id" value={String(order.id)} />
-                          <input
-                            type="hidden"
-                            name="orderStatus"
-                            value={
-                              order.orderStatus === 'washing'
-                                ? order.fulfillment === 'delivery'
-                                  ? 'delivering'
-                                  : 'ready'
-                                : 'completed'
-                            }
-                          />
-                          <button className="rounded-lg border border-[#d9cec1] bg-[#faf7f2] px-2.5 py-1.5 text-xs font-bold text-[#432f2e] hover:bg-[#eee7dd]">
-                            {order.orderStatus === 'washing'
+                      <form action={updateOrderStatusAction}>
+                        <input type="hidden" name="id" value={String(order.id)} />
+                        <input
+                          type="hidden" name="orderStatus"
+                          value={
+                            order.orderStatus === 'washing'
                               ? order.fulfillment === 'delivery'
-                                ? 'Out for Delivery'
-                                : 'Mark Ready'
-                              : 'Complete'}
-                          </button>
-                        </form>
-                      )}
+                                ? 'delivering'
+                                : 'ready'
+                              : 'completed'
+                          }
+                        />
+                        <button className="rounded-lg border border-[#d9cec1] bg-[#faf7f2] px-2.5 py-1.5 text-xs font-bold text-[#432f2e] hover:bg-[#eee7dd]">
+                          {order.orderStatus === 'washing'
+                            ? order.fulfillment === 'delivery'
+                              ? 'Out for Delivery'
+                              : 'Mark Ready'
+                            : 'Complete'}
+                        </button>
+                      </form>
                     </div>
                   </td>
                 </tr>

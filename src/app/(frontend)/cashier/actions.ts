@@ -7,6 +7,15 @@ import { getPayload } from 'payload'
 import { getCurrentUser, logoutAppUser } from '@/lib/app-auth'
 import { calculateLaundryOrder, type OrderPricingInput } from '@/lib/yellowbell-rates'
 
+function revalidateCashierAndOwner() {
+  revalidatePath('/cashier')
+  revalidatePath('/cashier/orders')
+  revalidatePath('/cashier/ready')
+  revalidatePath('/cashier/deliveries')
+  revalidatePath('/dashboard')
+  revalidatePath('/dashboard/sales')
+}
+
 export async function cashierLogoutAction() {
   await logoutAppUser()
   redirect('/login')
@@ -28,11 +37,11 @@ export async function createOrderAction(formData: FormData) {
     category,
     loads: Number(formData.get('loads') || 1),
     wash: formData.get('wash') === 'on',
-    dryType: (String(formData.get('dryType') || 'none') as 'none' | 'regular' | 'heavy'),
+    dryType: String(formData.get('dryType') || 'none') as 'none' | 'regular' | 'heavy',
     extraDryCycles: Number(formData.get('extraDryCycles') || 0),
     folding: formData.get('folding') === 'on',
     weightKg: Number(formData.get('weightKg') || 1),
-    comforterSize: (String(formData.get('comforterSize') || 'single') as 'single' | 'queen' | 'king'),
+    comforterSize: String(formData.get('comforterSize') || 'single') as 'single' | 'queen' | 'king',
     comforterQty: Number(formData.get('comforterQty') || 1),
   })
 
@@ -59,8 +68,8 @@ export async function createOrderAction(formData: FormData) {
     },
   })
 
-  revalidatePath('/cashier')
-  revalidatePath('/dashboard')
+  revalidateCashierAndOwner()
+  redirect('/cashier')
 }
 
 export async function updateOrderStatusAction(formData: FormData) {
@@ -82,8 +91,60 @@ export async function updateOrderStatusAction(formData: FormData) {
     },
   })
 
-  revalidatePath('/cashier')
-  revalidatePath('/dashboard')
+  revalidateCashierAndOwner()
+}
+
+export async function updateOrderDetailsAction(formData: FormData) {
+  const user = await getCurrentUser()
+  if (!user) redirect('/login')
+
+  const id = String(formData.get('id') || '')
+  const customerName = String(formData.get('customerName') || '').trim()
+  const contactNumber = String(formData.get('contactNumber') || '').trim()
+  const serviceSummary = String(formData.get('serviceSummary') || '').trim()
+  const weightOrQty = Math.max(1, Number(formData.get('weightOrQty') || 1))
+  const totalAmount = Math.max(0, Number(formData.get('totalAmount') || 0))
+  const fulfillment = String(formData.get('fulfillment') || 'walk-in') as 'walk-in' | 'delivery'
+  const deliveryAddress = String(formData.get('deliveryAddress') || '').trim()
+  const paymentStatus = String(formData.get('paymentStatus') || 'paid') as 'paid' | 'unpaid'
+  const paymentMethod = String(formData.get('paymentMethod') || 'cash') as 'cash' | 'gcash' | 'bank'
+  const orderStatus = String(formData.get('orderStatus') || 'washing') as
+    | 'washing'
+    | 'ready'
+    | 'delivering'
+    | 'completed'
+
+  if (!id || !customerName) return
+
+  const payload = await getPayload({ config })
+  const existing = await payload.findByID({
+    collection: 'orders',
+    id,
+    overrideAccess: true,
+  })
+
+  // Prevent editing already completed orders
+  if (existing?.orderStatus === 'completed') return
+
+  await payload.update({
+    collection: 'orders',
+    id,
+    overrideAccess: true,
+    data: {
+      customerName,
+      contactNumber,
+      serviceSummary,
+      weightOrQty,
+      totalAmount,
+      fulfillment,
+      deliveryAddress: fulfillment === 'delivery' ? deliveryAddress : '',
+      paymentStatus,
+      paymentMethod,
+      orderStatus,
+    },
+  })
+
+  revalidateCashierAndOwner()
 }
 
 export async function createCashierExpenseAction(formData: FormData) {
@@ -116,6 +177,5 @@ export async function createCashierExpenseAction(formData: FormData) {
     },
   })
 
-  revalidatePath('/cashier')
-  revalidatePath('/dashboard')
+  revalidateCashierAndOwner()
 }
