@@ -25,7 +25,7 @@ export const Users: CollectionConfig = {
     unlock: isAppUser,
   },
   admin: {
-    hidden: true,
+    hidden: false,
     useAsTitle: 'email',
   },
   fields: [
