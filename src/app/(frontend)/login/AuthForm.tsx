@@ -43,7 +43,7 @@ export default function AuthForm({ initialError }: { initialError?: string }) {
         Sign in with your assigned Owner or Cashier account to continue.
       </p>
 
-      <form action="/api/app-auth/login" method="post" className="space-y-5">
+      <form action="/api/app-auth/login" method="post" className="mt-8 space-y-5">
         <input type="hidden" name="mode" value="login" />
         <Field label="Email address" name="email" type="email" placeholder="you@yellowbell.ph" autoComplete="email" />
         <Field label="Password" name="password" type="password" placeholder="At least 8 characters" autoComplete="current-password" />
