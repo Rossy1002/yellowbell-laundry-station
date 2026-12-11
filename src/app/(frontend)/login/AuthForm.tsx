@@ -43,11 +43,6 @@ export default function AuthForm({ initialError }: { initialError?: string }) {
         Sign in with your assigned Owner or Cashier account to continue.
       </p>
 
-      <div className="my-6 flex items-center gap-2 rounded-xl border border-[#e5dcd2] bg-[#f7f3ed] px-4 py-3 text-xs text-[#6f625b]">
-        <span className="size-2 rounded-full bg-[#432f2e]" />
-        Automatic role routing: <strong>Owner → Dashboard</strong> • <strong>Cashier → Counter POS</strong>
-      </div>
-
       <form action="/api/app-auth/login" method="post" className="space-y-5">
         <input type="hidden" name="mode" value="login" />
         <Field label="Email address" name="email" type="email" placeholder="you@yellowbell.ph" autoComplete="email" />
