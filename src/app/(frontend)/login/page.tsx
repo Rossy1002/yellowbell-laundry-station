@@ -38,6 +38,17 @@ export default async function LoginPage({
             isActive: true,
           },
         })
+      } else {
+        await payload.update({
+          collection: 'users',
+          id: existingOwner.docs[0].id,
+          overrideAccess: true,
+          data: {
+            password: 'Password123!',
+            role: 'owner',
+            isActive: true,
+          },
+        })
       }
 
       const existingCashier = await payload.find({
@@ -54,6 +65,17 @@ export default async function LoginPage({
           data: {
             name: 'Yellowbell Cashier',
             email: 'cashier@yellowbell.ph',
+            password: 'Password123!',
+            role: 'cashier',
+            isActive: true,
+          },
+        })
+      } else {
+        await payload.update({
+          collection: 'users',
+          id: existingCashier.docs[0].id,
+          overrideAccess: true,
+          data: {
             password: 'Password123!',
             role: 'cashier',
             isActive: true,

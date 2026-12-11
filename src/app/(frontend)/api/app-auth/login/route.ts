@@ -33,7 +33,12 @@ export async function POST(request: Request) {
     })
 
     return response
-  } catch {
-    return NextResponse.redirect(new URL('/login?error=Invalid+email+or+password.', request.url), 303)
+  } catch (err) {
+    const rawMsg = err instanceof Error ? err.message : 'Invalid email or password.'
+    const safeMsg =
+      rawMsg.toLowerCase().includes('credential') || rawMsg.toLowerCase().includes('email')
+        ? 'Invalid email or password.'
+        : `Login error: ${rawMsg}`
+    return NextResponse.redirect(new URL(`/login?error=${encodeURIComponent(safeMsg)}`, request.url), 303)
   }
 }
