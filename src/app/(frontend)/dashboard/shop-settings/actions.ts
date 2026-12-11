@@ -95,7 +95,7 @@ export async function createStaffAccount(_: SettingsState, formData: FormData): 
     })
 
     revalidatePath('/dashboard/shop-settings')
-    return { success: `Account created for ${name} (${email}).`, timestamp: Date.now() }
+    return { success: 'Account created successfully.', timestamp: Date.now() }
   } catch (err) {
     return {
       error: err instanceof Error ? err.message : 'Unable to create account.',
@@ -171,8 +171,8 @@ export async function updateUserAccount(_: SettingsState, formData: FormData): P
     revalidatePath('/dashboard/shop-settings')
     return {
       success: password
-        ? `Updated profile and password for ${name}.`
-        : `Updated profile details for ${name}.`,
+        ? 'Account profile and password updated successfully.'
+        : 'Account profile details updated successfully.',
       timestamp: Date.now(),
     }
   } catch (err) {
