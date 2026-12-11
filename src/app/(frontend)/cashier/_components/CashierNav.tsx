@@ -38,7 +38,13 @@ const items = [
 ]
 
 function Mark() {
-  return <span className="grid size-10 place-items-center rounded-full bg-[#ffec00] text-xs font-black text-[#432f2e]">YB</span>
+  return (
+    <img
+      src="/yellowbell-logo.png"
+      alt="Yellowbell Laundry Station"
+      className="size-10 rounded-full object-cover"
+    />
+  )
 }
 
 function Navigation({ onNavigate }: { onNavigate?: () => void }) {
