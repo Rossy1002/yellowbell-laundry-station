@@ -88,39 +88,40 @@ export default function StaffManagement({
   const [isPending, startTransition] = useTransition()
 
   const [editingMember, setEditingMember] = useState<StaffMember | null>(null)
-  const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
+  const [modal, setModal] = useState<{ type: 'ok' | 'err'; title: string; message: string } | null>(null)
 
   useEffect(() => {
-    if (staffState?.success) setToast({ type: 'ok', text: staffState.success })
-    else if (staffState?.error) setToast({ type: 'err', text: staffState.error })
+    if (staffState?.success) {
+      setModal({ type: 'ok', title: 'Account Created', message: staffState.success })
+    } else if (staffState?.error) {
+      setModal({ type: 'err', title: 'Unable to Create Account', message: staffState.error })
+    }
   }, [staffState])
 
   useEffect(() => {
     if (editUserState?.success) {
-      setToast({ type: 'ok', text: editUserState.success })
+      setModal({ type: 'ok', title: 'Changes Saved', message: editUserState.success })
       setEditingMember(null)
     } else if (editUserState?.error) {
-      setToast({ type: 'err', text: editUserState.error })
+      setModal({ type: 'err', title: 'Update Failed', message: editUserState.error })
     }
   }, [editUserState])
 
   useEffect(() => {
-    if (shopState?.success) setToast({ type: 'ok', text: shopState.success })
-    else if (shopState?.error) setToast({ type: 'err', text: shopState.error })
+    if (shopState?.success) {
+      setModal({ type: 'ok', title: 'Shop Settings Saved', message: shopState.success })
+    } else if (shopState?.error) {
+      setModal({ type: 'err', title: 'Save Failed', message: shopState.error })
+    }
   }, [shopState])
-
-  useEffect(() => {
-    if (!toast) return
-    const timer = setTimeout(() => setToast(null), 4000)
-    return () => clearTimeout(timer)
-  }, [toast])
 
   function handleToggle(id: string | number, currentActive: boolean, name: string) {
     startTransition(async () => {
       await toggleStaffStatus(id, !currentActive)
-      setToast({
+      setModal({
         type: 'ok',
-        text: `${name} is now ${!currentActive ? 'Active' : 'Inactive'}.`,
+        title: 'Status Updated',
+        message: `${name} is now ${!currentActive ? 'Active' : 'Inactive'}.`,
       })
     })
   }
@@ -129,32 +130,59 @@ export default function StaffManagement({
     if (!confirm(`Remove account for ${name}?`)) return
     startTransition(async () => {
       const res = await deleteStaffAccount(id)
-      if (res?.error) setToast({ type: 'err', text: res.error })
-      else setToast({ type: 'ok', text: `Removed account for ${name}.` })
+      if (res?.error) {
+        setModal({ type: 'err', title: 'Remove Failed', message: res.error })
+      } else {
+        setModal({ type: 'ok', title: 'Account Removed', message: `Removed account for ${name}.` })
+      }
     })
   }
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6">
-      {/* Floating Popup Toast Notification */}
-      {toast && (
+      {/* Centered System-Matched Confirmation Modal */}
+      {modal && (
         <div
-          role="status"
-          className={`fixed right-6 top-6 z-50 flex items-center gap-3 rounded-2xl border px-5 py-3.5 text-sm font-bold shadow-lg transition-all ${
-            toast.type === 'ok'
-              ? 'border-[#c5d6b0] bg-[#eff4e8] text-[#2e421b]'
-              : 'border-red-200 bg-red-50 text-red-700'
-          }`}
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setModal(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#2b211f]/40 p-4 backdrop-blur-xs"
         >
-          <span>{toast.type === 'ok' ? '✓' : '⚠'}</span>
-          <span>{toast.text}</span>
-          <button
-            type="button"
-            onClick={() => setToast(null)}
-            className="ml-2 text-xs opacity-60 hover:opacity-100"
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-3xl border border-[#e5dcd2] bg-[#fcfaf7] p-7 text-center shadow-2xl"
           >
-            ✕
-          </button>
+            <div
+              className={`mx-auto flex size-14 items-center justify-center rounded-2xl ${
+                modal.type === 'ok'
+                  ? 'bg-[#feefb8] text-[#432f2e]'
+                  : 'bg-red-100 text-red-700'
+              }`}
+            >
+              {modal.type === 'ok' ? (
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="size-7">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              ) : (
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="size-7">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+              )}
+            </div>
+
+            <h3 className="mt-4 text-lg font-extrabold text-[#2b211f]">{modal.title}</h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-[#70645e]">{modal.message}</p>
+
+            <button
+              type="button"
+              onClick={() => setModal(null)}
+              className="mt-6 w-full rounded-xl bg-[#432f2e] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#2b211f]"
+            >
+              Done
+            </button>
+          </div>
         </div>
       )}
 
@@ -309,7 +337,7 @@ export default function StaffManagement({
                           isOwner ? 'bg-[#432f2e] text-white' : 'bg-[#c4dae8] text-[#2b211f]'
                         }`}
                       >
-                        {isOwner ? 'Shop Owner' : 'Cashier / POS'}
+                        {isOwner ? 'Shop Owner' : 'Cashier'}
                       </span>
                     </td>
                     <td className="px-5 py-4">
