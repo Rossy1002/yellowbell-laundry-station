@@ -1,5 +1,5 @@
 import React from "react"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import Script from "next/script"
 import { BodyCustomCode, renderHeadCustomCode } from "@/lib/make-custom-code"
 import {
@@ -13,7 +13,7 @@ const title = makeSiteSettings.title ?? defaultTitle
 const description =
   makeSiteSettings.description ??
   "Laundry services and shop management for Yellowbell Laundry Station"
-const favicon = makeSiteSettings.icons?.icon ?? "/favicon.svg"
+const favicon = makeSiteSettings.icons?.icon ?? "/yellowbell-logo.png"
 const socialImage = makeSiteSettings.openGraph?.image
 const googleAnalyticsId = sanitizeHtmlAttribute(
   makeSiteSettings.analytics?.googleAnalyticsId,
@@ -25,11 +25,22 @@ export const metadata: Metadata = {
   ),
   title,
   description,
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Yellowbell",
+  },
   robots:
     makeSiteSettings.robots?.index === false
       ? { follow: false, index: false }
       : undefined,
-  icons: favicon ? { icon: favicon } : undefined,
+  icons: favicon
+    ? {
+        icon: favicon,
+        apple: "/yellowbell-logo.png",
+      }
+    : undefined,
   openGraph: {
     title,
     description,
@@ -41,6 +52,12 @@ export const metadata: Metadata = {
         images: [socialImage],
       }
     : undefined,
+}
+
+export const viewport: Viewport = {
+  themeColor: "#432f2e",
+  width: "device-width",
+  initialScale: 1,
 }
 
 export default function RootLayout({
@@ -94,6 +111,15 @@ gtag('config', ${JSON.stringify(googleAnalyticsId)});
             </Script>
           </>
         )}
+        <Script id="register-sw" strategy="afterInteractive">
+          {`
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("/sw.js").catch(function () {});
+  });
+}
+`}
+        </Script>
         <BodyCustomCode html={customScripts?.bodyEnd} />
       </body>
     </html>

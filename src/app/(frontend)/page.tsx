@@ -101,7 +101,7 @@ const services = [
 export default function HomePage() {
   return (
     <main>
-      <section className="hero" id="home">
+      <section className="hero !min-h-0" id="home">
         <nav className="nav shell" aria-label="Main navigation">
           <a className="brand" href="#home" aria-label="Yellowbell home">
             <FlowerMark small />
@@ -120,7 +120,7 @@ export default function HomePage() {
           <span>Open daily • 7AM—9PM</span>
         </div>
 
-        <div className="hero-stage shell">
+        <div className="hero-stage shell !pb-10 lg:!pb-14">
           <h1><span>WASH</span><span>HAPPY.</span></h1>
           <div className="hero-copy">
             <strong>Less laundry.<br />More living.</strong>

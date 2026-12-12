@@ -242,11 +242,11 @@ export default async function DashboardPage() {
           </Link>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-sm">
+          <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="bg-[#faf7f2] text-[10px] uppercase tracking-[0.14em] text-[#998b84]">
               <tr>
                 {['Order', 'Customer', 'Service', 'Payment', 'Amount', 'Status'].map((head) => (
-                  <th key={head} className="px-6 py-3 font-bold">
+                  <th key={head} className="whitespace-nowrap px-6 py-3 font-bold">
                     {head}
                   </th>
                 ))}
@@ -267,13 +267,13 @@ export default async function DashboardPage() {
                 }
                 return (
                   <tr key={order.id} className="border-t border-[#f0eae3]">
-                    <td className="px-6 py-4 font-bold">{order.orderNumber}</td>
+                    <td className="whitespace-nowrap px-6 py-4 font-bold">{order.orderNumber}</td>
                     <td className="px-6 py-4 font-medium">{order.customerName}</td>
                     <td className="px-6 py-4 text-xs text-[#756861]">{formatServiceSummary(String(order.serviceSummary))}</td>
-                    <td className="px-6 py-4 text-xs font-semibold uppercase text-[#756861]">{order.paymentStatus}</td>
-                    <td className="px-6 py-4 font-semibold">₱{Number(order.totalAmount).toLocaleString()}</td>
-                    <td className="px-6 py-4">
-                      <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${statusInfo.badge}`}>
+                    <td className="whitespace-nowrap px-6 py-4 text-xs font-semibold uppercase text-[#756861]">{order.paymentStatus}</td>
+                    <td className="whitespace-nowrap px-6 py-4 font-semibold">₱{Number(order.totalAmount).toLocaleString()}</td>
+                    <td className="whitespace-nowrap px-6 py-4">
+                      <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${statusInfo.badge}`}>
                         {statusInfo.label}
                       </span>
                     </td>

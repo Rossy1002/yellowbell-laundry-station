@@ -147,7 +147,7 @@ export default function StaffManagement({
           role="dialog"
           aria-modal="true"
           onClick={() => setModal(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#2b211f]/40 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center whitespace-normal bg-[#2b211f]/40 p-4 backdrop-blur-xs"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -174,7 +174,7 @@ export default function StaffManagement({
             </div>
 
             <h3 className="mt-4 text-lg font-extrabold text-[#2b211f]">{modal.title}</h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-[#70645e]">{modal.message}</p>
+            <p className="mt-1.5 whitespace-normal text-sm leading-relaxed text-[#70645e]">{modal.message}</p>
 
             <button
               type="button"
@@ -196,13 +196,13 @@ export default function StaffManagement({
               Create, edit, activate/deactivate, or manage login credentials for shop owners and counter staff.
             </p>
           </div>
-          <span className="w-fit rounded-full bg-[#feefb8] px-3 py-1 text-xs font-bold text-[#432f2e]">
+          <span className="w-fit whitespace-nowrap rounded-full bg-[#feefb8] px-3 py-1 text-xs font-bold text-[#432f2e]">
             {initialStaff.length} {initialStaff.length === 1 ? 'Account' : 'Accounts'}
           </span>
         </div>
 
         {/* Add New Account Form */}
-        <form action={staffFormAction} autoComplete="off" className="mt-6 grid gap-4 sm:grid-cols-5">
+        <form action={staffFormAction} autoComplete="off" className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <label className="block">
             <span className="mb-1.5 block text-xs font-bold text-[#432f2e]">Full name</span>
             <input
@@ -239,11 +239,11 @@ export default function StaffManagement({
             <span className="mb-1.5 block text-xs font-bold text-[#432f2e]">Password</span>
             <PasswordField name="password" placeholder="Min. 8 characters" required />
           </label>
-          <div className="flex items-end">
+          <div className="flex items-end sm:col-span-2 lg:col-span-1">
             <button
               type="submit"
               disabled={isCreatingStaff}
-              className="w-full rounded-xl bg-[#432f2e] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#2b211f] disabled:opacity-50"
+              className="w-full whitespace-nowrap rounded-xl bg-[#432f2e] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#2b211f] disabled:opacity-50"
             >
               {isCreatingStaff ? 'Creating...' : '+ Add Account'}
             </button>
@@ -270,7 +270,7 @@ export default function StaffManagement({
                 Close ✕
               </button>
             </div>
-            <div className="grid gap-4 sm:grid-cols-4">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <label className="block">
                 <span className="mb-1.5 block text-xs font-bold text-[#432f2e]">Full name</span>
                 <input
@@ -298,7 +298,7 @@ export default function StaffManagement({
                 <button
                   type="submit"
                   disabled={isUpdatingUser}
-                  className="w-full rounded-xl bg-[#432f2e] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#2b211f] disabled:opacity-50"
+                  className="w-full whitespace-nowrap rounded-xl bg-[#432f2e] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#2b211f] disabled:opacity-50"
                 >
                   {isUpdatingUser ? 'Saving...' : 'Save Account'}
                 </button>
@@ -309,14 +309,14 @@ export default function StaffManagement({
 
         {/* Active Accounts Table */}
         <div className="mt-6 overflow-x-auto rounded-2xl border border-[#eee7df]">
-          <table className="w-full min-w-[680px] text-left text-sm">
+          <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="bg-[#faf7f2] text-[10px] uppercase tracking-wider text-[#8c7f78]">
               <tr>
-                <th className="px-5 py-3.5 font-bold">Name</th>
-                <th className="px-5 py-3.5 font-bold">Login Email</th>
-                <th className="px-5 py-3.5 font-bold">Portal Role</th>
-                <th className="px-5 py-3.5 font-bold">Status</th>
-                <th className="px-5 py-3.5 text-right font-bold">Actions</th>
+                <th className="whitespace-nowrap px-5 py-3.5 font-bold">Name</th>
+                <th className="whitespace-nowrap px-5 py-3.5 font-bold">Login Email</th>
+                <th className="whitespace-nowrap px-5 py-3.5 font-bold">Portal Role</th>
+                <th className="whitespace-nowrap px-5 py-3.5 font-bold">Status</th>
+                <th className="whitespace-nowrap px-5 py-3.5 text-right font-bold">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -332,27 +332,27 @@ export default function StaffManagement({
                 const isBeingEdited = editingMember?.id === member.id
                 return (
                   <tr key={String(member.id)} className="border-t border-[#f0eae3]">
-                    <td className="px-5 py-4 font-bold text-[#2b211f]">{member.name}</td>
-                    <td className="px-5 py-4 text-[#594542]">{member.email}</td>
-                    <td className="px-5 py-4">
+                    <td className="whitespace-nowrap px-5 py-4 font-bold text-[#2b211f]">{member.name}</td>
+                    <td className="whitespace-nowrap px-5 py-4 text-[#594542]">{member.email}</td>
+                    <td className="whitespace-nowrap px-5 py-4">
                       <span
-                        className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                        className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${
                           isOwner ? 'bg-[#432f2e] text-white' : 'bg-[#c4dae8] text-[#2b211f]'
                         }`}
                       >
                         {isOwner ? 'Shop Owner' : 'Cashier'}
                       </span>
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="whitespace-nowrap px-5 py-4">
                       <span
-                        className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                        className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${
                           member.isActive ? 'bg-[#eff4e8] text-[#4b6333]' : 'bg-[#f3ece4] text-[#8c7f78]'
                         }`}
                       >
                         {member.isActive ? 'Active' : 'Inactive'}
                       </span>
                     </td>
-                    <td className="px-5 py-4 text-right">
+                    <td className="whitespace-nowrap px-5 py-4 text-right">
                       <div className="inline-flex items-center gap-2">
                         <button
                           type="button"
