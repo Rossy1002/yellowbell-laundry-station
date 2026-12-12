@@ -92,7 +92,7 @@ export default function OwnerOrderActions({ order }: { order: EditableOrder }) {
                 onClick={handleConfirmDelete}
                 className="w-1/2 rounded-xl bg-[#432f2e] px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#2b211f] disabled:opacity-50"
               >
-                {deleting ? 'Deleting...' : 'Yes, Delete'}
+                {deleting ? 'Deleting...' : 'Delete'}
               </button>
             </div>
           </div>
