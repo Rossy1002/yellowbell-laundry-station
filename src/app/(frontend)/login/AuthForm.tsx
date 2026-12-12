@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useState } from 'react'
 
 function Field({
   label,
@@ -15,17 +16,65 @@ function Field({
   placeholder: string
   autoComplete: string
 }) {
+  const [visible, setVisible] = useState(false)
+  const isPassword = type === 'password'
+  const inputType = isPassword ? (visible ? 'text' : 'password') : type
+
   return (
     <label className="block">
       <span className="mb-2 block text-xs font-bold uppercase tracking-[0.16em] text-[#6f625b]">{label}</span>
-      <input
-        className="w-full rounded-2xl border border-[#d9cec1] bg-white px-4 py-3.5 text-sm outline-none transition focus:border-[#432f2e] focus:ring-4 focus:ring-[#c4dae8]/50"
-        name={name}
-        type={type}
-        placeholder={placeholder}
-        autoComplete={autoComplete}
-        required
-      />
+      <div className="relative">
+        <input
+          className={`w-full rounded-2xl border border-[#d9cec1] bg-white py-3.5 pl-4 text-sm outline-none transition focus:border-[#432f2e] focus:ring-4 focus:ring-[#c4dae8]/50 ${
+            isPassword ? 'pr-12' : 'pr-4'
+          }`}
+          name={name}
+          type={inputType}
+          placeholder={placeholder}
+          autoComplete={autoComplete}
+          required
+        />
+        {isPassword && (
+          <button
+            type="button"
+            onClick={() => setVisible((v) => !v)}
+            aria-label={visible ? 'Hide password' : 'Show password'}
+            title={visible ? 'Hide password' : 'Show password'}
+            className="absolute right-3.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-[#7a6d67] transition hover:text-[#2b211f]"
+          >
+            {visible ? (
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="size-4"
+              >
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              </svg>
+            ) : (
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="size-4"
+              >
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            )}
+          </button>
+        )}
+      </div>
     </label>
   )
 }

@@ -1,6 +1,4 @@
-import { redirect } from 'next/navigation'
 import AuthForm from './AuthForm'
-import { getCurrentUser } from '@/lib/app-auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -10,12 +8,6 @@ export default async function LoginPage({
   searchParams: Promise<{ error?: string }>
 }) {
   const { error } = await searchParams
-
-  const user = await getCurrentUser()
-  if (user) {
-    const role = (user as { role?: string }).role
-    redirect(role === 'cashier' ? '/cashier' : '/dashboard')
-  }
 
   return (
     <main className="grid min-h-screen bg-[#fffaf0] lg:grid-cols-[1fr_1.05fr]">
