@@ -13,7 +13,7 @@ const title = makeSiteSettings.title ?? defaultTitle
 const description =
   makeSiteSettings.description ??
   "Laundry services and shop management for Yellowbell Laundry Station"
-const favicon = makeSiteSettings.icons?.icon ?? "/yellowbell-logo.png"
+const favicon = makeSiteSettings.icons?.icon ?? "/app-icon.svg"
 const socialImage = makeSiteSettings.openGraph?.image
 const googleAnalyticsId = sanitizeHtmlAttribute(
   makeSiteSettings.analytics?.googleAnalyticsId,
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   icons: favicon
     ? {
         icon: favicon,
-        apple: "/yellowbell-logo.png",
+        apple: "/app-icon.svg",
       }
     : undefined,
   openGraph: {

@@ -9,7 +9,7 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: '/',
     scope: '/',
     display: 'standalone',
-    background_color: '#ffffff',
+    background_color: '#feefb8',
     theme_color: '#432f2e',
     orientation: 'any',
     icons: [
@@ -20,10 +20,10 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: 'any',
       },
       {
-        src: '/yellowbell-logo.png',
+        src: '/app-icon.svg',
         sizes: '512x512',
-        type: 'image/png',
-        purpose: 'any',
+        type: 'image/svg+xml',
+        purpose: 'maskable',
       },
     ],
   }

@@ -102,7 +102,7 @@ export default function HomePage() {
   return (
     <main>
       <section className="hero !min-h-0" id="home">
-        <nav className="nav shell" aria-label="Main navigation">
+        <nav className="nav shell relative z-30" aria-label="Main navigation">
           <a className="brand" href="#home" aria-label="Yellowbell home">
             <FlowerMark small />
             <span>YELLOWBELL</span>
@@ -112,7 +112,7 @@ export default function HomePage() {
             <a href="#how">How it works</a>
             <a href="#contact">Contact</a>
           </div>
-          <a className="nav-cta" href="/login">Login <Arrow /></a>
+          <a className="nav-cta relative z-30 cursor-pointer" href="/login">Login <Arrow /></a>
         </nav>
 
         <div className="eyebrow shell">
@@ -180,10 +180,12 @@ export default function HomePage() {
       </section>
 
       <footer id="contact">
-        <div className="footer-main section-shell">
-          <p className="kicker">Laundry day, sorted.</p>
-          <h2>LET’S GET<br />YOUR <span>LOAD</span> OFF.</h2>
-          <div className="footer-contact">
+        <div className="footer-main section-shell !flex !flex-col !gap-8 lg:!flex-row lg:!items-end lg:!justify-between">
+          <div>
+            <p className="kicker">Laundry day, sorted.</p>
+            <h2 className="!mb-0">LET’S GET<br />YOUR <span>LOAD</span> OFF.</h2>
+          </div>
+          <div className="footer-contact !static !m-0">
             <p>Pickup &amp; delivery</p>
             <a href="tel:09175801303">0917-580-1303 <small>GLOBE</small></a>
             <a href="tel:09213876675">0921-387-6675 <small>SMART</small></a>
