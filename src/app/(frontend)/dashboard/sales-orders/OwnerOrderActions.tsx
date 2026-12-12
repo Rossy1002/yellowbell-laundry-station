@@ -47,11 +47,11 @@ export default function OwnerOrderActions({ order }: { order: EditableOrder }) {
           role="dialog"
           aria-modal="true"
           onClick={() => !deleting && setConfirmOpen(false)}
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#2b211f]/40 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-[60] flex items-center justify-center whitespace-normal bg-[#2b211f]/40 p-4 backdrop-blur-xs"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-3xl border border-[#e5dcd2] bg-[#fcfaf7] p-7 text-center shadow-2xl"
+            className="w-full max-w-sm rounded-3xl border border-[#e5dcd2] bg-[#fcfaf7] p-7 text-center shadow-2xl"
           >
             <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[#feefb8] text-[#432f2e]">
               <svg
@@ -73,7 +73,7 @@ export default function OwnerOrderActions({ order }: { order: EditableOrder }) {
             </div>
 
             <h3 className="mt-4 text-lg font-extrabold text-[#2b211f]">Delete Order {order.orderNumber}?</h3>
-            <p className="mt-2 break-words text-sm leading-relaxed text-[#70645e]">
+            <p className="mt-1.5 whitespace-normal text-sm leading-relaxed text-[#70645e]">
               This will permanently remove <strong>{order.customerName}</strong>&apos;s order. This action cannot be undone.
             </p>
 
@@ -105,7 +105,7 @@ export default function OwnerOrderActions({ order }: { order: EditableOrder }) {
           role="dialog"
           aria-modal="true"
           onClick={() => setResultModal(null)}
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#2b211f]/40 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-[60] flex items-center justify-center whitespace-normal bg-[#2b211f]/40 p-4 backdrop-blur-xs"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -148,7 +148,7 @@ export default function OwnerOrderActions({ order }: { order: EditableOrder }) {
             </div>
 
             <h3 className="mt-4 text-lg font-extrabold text-[#2b211f]">{resultModal.title}</h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-[#70645e]">{resultModal.message}</p>
+            <p className="mt-1.5 whitespace-normal text-sm leading-relaxed text-[#70645e]">{resultModal.message}</p>
 
             <button
               type="button"
