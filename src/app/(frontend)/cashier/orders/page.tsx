@@ -6,6 +6,13 @@ import { updateOrderStatusAction } from '../actions'
 
 export const dynamic = 'force-dynamic'
 
+const STATUS_LABELS: Record<string, { label: string; badge: string }> = {
+  washing: { label: 'In Progress', badge: 'bg-[#feefb8] text-[#432f2e]' },
+  ready: { label: 'Ready for Pickup', badge: 'bg-[#c4dae8] text-[#2b211f]' },
+  delivering: { label: 'Out for Delivery', badge: 'bg-[#e8dff5] text-[#3f2c59]' },
+  completed: { label: 'Completed', badge: 'bg-[#e8e0d6] text-[#594542]' },
+}
+
 export default async function CashierAllOrdersPage() {
   const payload = await getPayload({ config })
   const res = await payload.find({
@@ -55,42 +62,52 @@ export default async function CashierAllOrdersPage() {
                   </td>
                 </tr>
               )}
-              {activeOrders.map((order) => (
-                <tr key={order.id} className="border-t border-[#f0eae3]">
-                  <td className="px-5 py-4 font-bold">{order.orderNumber}</td>
-                  <td className="px-5 py-4">
-                    <p className="font-semibold">{order.customerName}</p>
-                    {order.deliveryAddress && <p className="text-xs text-[#80736d]">{order.deliveryAddress}</p>}
-                  </td>
-                  <td className="px-5 py-4 text-xs text-[#594542]">{order.serviceSummary}</td>
-                  <td className="px-5 py-4 text-xs font-semibold">
-                    {order.fulfillment === 'delivery' ? 'Free Delivery' : 'Walk-in'}
-                  </td>
-                  <td className="px-5 py-4 font-bold">₱{Number(order.totalAmount).toLocaleString()}</td>
-                  <td className="px-5 py-4">
-                    <span
-                      className={`rounded-full px-2.5 py-1 text-xs font-bold ${
-                        order.paymentStatus === 'paid' ? 'bg-[#eff4e8] text-[#58713e]' : 'bg-[#feefb8] text-[#432f2e]'
-                      }`}
-                    >
-                      {order.paymentStatus === 'paid' ? 'Paid' : 'Unpaid'}
-                    </span>
-                  </td>
-                  <td className="px-5 py-4 text-xs font-bold capitalize text-[#432f2e]">{order.orderStatus}</td>
-                  <td className="px-5 py-4">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <EditOrderModal order={order} />
-                      <form action={updateOrderStatusAction}>
-                        <input type="hidden" name="id" value={String(order.id)} />
-                        <input type="hidden" name="orderStatus" value="completed" />
-                        <button className="rounded-lg bg-[#432f2e] px-2.5 py-1.5 text-xs font-bold text-white hover:bg-[#2b211f]">
-                          Complete
-                        </button>
-                      </form>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+              {activeOrders.map((order) => {
+                const statusInfo = STATUS_LABELS[order.orderStatus] || {
+                  label: order.orderStatus,
+                  badge: 'bg-[#f5f0ea] text-[#432f2e]',
+                }
+                return (
+                  <tr key={order.id} className="border-t border-[#f0eae3]">
+                    <td className="px-5 py-4 font-bold">{order.orderNumber}</td>
+                    <td className="px-5 py-4">
+                      <p className="font-semibold">{order.customerName}</p>
+                      {order.deliveryAddress && <p className="text-xs text-[#80736d]">{order.deliveryAddress}</p>}
+                    </td>
+                    <td className="px-5 py-4 text-xs text-[#594542]">{order.serviceSummary}</td>
+                    <td className="px-5 py-4 text-xs font-semibold">
+                      {order.fulfillment === 'delivery' ? 'Free Delivery' : 'Walk-in'}
+                    </td>
+                    <td className="px-5 py-4 font-bold">₱{Number(order.totalAmount).toLocaleString()}</td>
+                    <td className="px-5 py-4">
+                      <span
+                        className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                          order.paymentStatus === 'paid' ? 'bg-[#eff4e8] text-[#58713e]' : 'bg-[#feefb8] text-[#432f2e]'
+                        }`}
+                      >
+                        {order.paymentStatus === 'paid' ? 'Paid' : 'Unpaid'}
+                      </span>
+                    </td>
+                    <td className="px-5 py-4">
+                      <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${statusInfo.badge}`}>
+                        {statusInfo.label}
+                      </span>
+                    </td>
+                    <td className="px-5 py-4">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <EditOrderModal order={order} />
+                        <form action={updateOrderStatusAction}>
+                          <input type="hidden" name="id" value={String(order.id)} />
+                          <input type="hidden" name="orderStatus" value="completed" />
+                          <button className="rounded-lg bg-[#432f2e] px-2.5 py-1.5 text-xs font-bold text-white hover:bg-[#2b211f]">
+                            Complete
+                          </button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>

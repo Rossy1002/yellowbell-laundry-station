@@ -21,6 +21,7 @@ export type EditableOrder = {
 export default function EditOrderModal({ order }: { order: EditableOrder }) {
   const [open, setOpen] = useState(false)
   const [fulfillment, setFulfillment] = useState<'walk-in' | 'delivery'>(order.fulfillment)
+  const [modal, setModal] = useState<{ type: 'ok' | 'err'; title: string; message: string } | null>(null)
 
   return (
     <>
@@ -31,6 +32,49 @@ export default function EditOrderModal({ order }: { order: EditableOrder }) {
       >
         Edit
       </button>
+
+      {modal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setModal(null)}
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#2b211f]/40 p-4 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-3xl border border-[#e5dcd2] bg-[#fcfaf7] p-7 text-center shadow-2xl"
+          >
+            <div
+              className={`mx-auto flex size-14 items-center justify-center rounded-2xl ${
+                modal.type === 'ok' ? 'bg-[#feefb8] text-[#432f2e]' : 'bg-red-100 text-red-700'
+              }`}
+            >
+              {modal.type === 'ok' ? (
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="size-7">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              ) : (
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="size-7">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
+              )}
+            </div>
+
+            <h3 className="mt-4 text-lg font-extrabold text-[#2b211f]">{modal.title}</h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-[#70645e]">{modal.message}</p>
+
+            <button
+              type="button"
+              onClick={() => setModal(null)}
+              className="mt-6 w-full rounded-xl bg-[#432f2e] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#2b211f]"
+            >
+              Done
+            </button>
+          </div>
+        </div>
+      )}
 
       {open && (
         <div
@@ -57,8 +101,17 @@ export default function EditOrderModal({ order }: { order: EditableOrder }) {
 
             <form
               action={async (formData) => {
-                await updateOrderDetailsAction(formData)
+                const res = await updateOrderDetailsAction(formData)
                 setOpen(false)
+                if (res?.error) {
+                  setModal({ type: 'err', title: 'Update Failed', message: res.error })
+                } else {
+                  setModal({
+                    type: 'ok',
+                    title: 'Changes Saved',
+                    message: res?.success || 'Order details updated successfully.',
+                  })
+                }
               }}
               className="grid gap-4 sm:grid-cols-2"
             >
@@ -153,10 +206,10 @@ export default function EditOrderModal({ order }: { order: EditableOrder }) {
                   defaultValue={order.orderStatus}
                   className="w-full rounded-xl border border-[#d9cec1] bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#432f2e]"
                 >
-                  <option value="washing">Washing / In Progress</option>
+                  <option value="washing">In Progress</option>
                   <option value="ready">Ready for Pickup</option>
                   <option value="delivering">Out for Delivery</option>
-                  <option value="completed">Completed / Claimed</option>
+                  <option value="completed">Completed</option>
                 </select>
               </label>
 

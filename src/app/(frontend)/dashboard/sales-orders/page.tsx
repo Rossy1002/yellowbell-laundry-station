@@ -2,11 +2,12 @@ import config from '@payload-config'
 import Link from 'next/link'
 import { getPayload } from 'payload'
 import PageHeader from '../_components/PageHeader'
+import OwnerNewOrderModal from './OwnerNewOrderModal'
 
 export const dynamic = 'force-dynamic'
 
 const STATUS_META: Record<string, { label: string; badge: string }> = {
-  washing: { label: 'Washing / In Progress', badge: 'bg-[#feefb8] text-[#432f2e]' },
+  washing: { label: 'In Progress', badge: 'bg-[#feefb8] text-[#432f2e]' },
   ready: { label: 'Ready for Pickup', badge: 'bg-[#c4dae8] text-[#2b211f]' },
   delivering: { label: 'Out for Delivery', badge: 'bg-[#e8dff5] text-[#3f2c59]' },
   completed: { label: 'Completed', badge: 'bg-[#eef3e9] text-[#607748]' },
@@ -44,7 +45,7 @@ export default async function SalesOrdersPage({
       status === 'all'
         ? true
         : status === 'in-progress'
-          ? order.orderStatus === 'washing' || order.orderStatus === 'delivering'
+          ? order.orderStatus === 'washing'
           : order.orderStatus === status
 
     const matchesSearch =
@@ -60,24 +61,33 @@ export default async function SalesOrdersPage({
     { key: 'all', label: `All orders (${allOrders.length})` },
     {
       key: 'in-progress',
-      label: `In progress (${allOrders.filter((o) => o.orderStatus === 'washing' || o.orderStatus === 'delivering').length})`,
+      label: `In progress (${allOrders.filter((o) => o.orderStatus === 'washing').length})`,
     },
     { key: 'ready', label: `Ready (${allOrders.filter((o) => o.orderStatus === 'ready').length})` },
+    {
+      key: 'delivering',
+      label: `Out for delivery (${allOrders.filter((o) => o.orderStatus === 'delivering').length})`,
+    },
     { key: 'completed', label: `Completed (${allOrders.filter((o) => o.orderStatus === 'completed').length})` },
   ]
 
   return (
     <>
-      <PageHeader
-        eyebrow="Operations"
-        title="Sales & Orders"
-        description="Live laundry orders synced directly with the Cashier counter portal."
-      />
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+        <PageHeader
+          eyebrow="Operations"
+          title="Sales & Orders"
+          description="Live laundry orders synced directly with the Cashier counter portal."
+        />
+        <div className="sm:pt-2">
+          <OwnerNewOrderModal />
+        </div>
+      </div>
 
       <div className="mb-5 grid gap-4 sm:grid-cols-3">
         {[
           ['Today’s sales', `₱${todaysSales.toLocaleString()}`, `${todaysOrders.length} orders today`],
-          ['Active loads', `${inProgressCount}`, 'washing, ready, or out for delivery'],
+          ['Active loads', `${inProgressCount}`, 'in progress, ready, or out for delivery'],
           ['Average order', `₱${avgOrder.toLocaleString()}`, `across ${allOrders.length} total orders`],
         ].map(([label, value, note]) => (
           <article key={label} className="rounded-2xl border border-[#e5dcd2] bg-white p-5">

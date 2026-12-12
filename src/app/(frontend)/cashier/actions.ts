@@ -7,6 +7,13 @@ import { getPayload } from 'payload'
 import { getCurrentUser, logoutAppUser } from '@/lib/app-auth'
 import { calculateLaundryOrder, type OrderPricingInput } from '@/lib/yellowbell-rates'
 
+export type OrderActionState = {
+  error?: string
+  success?: string
+  orderNumber?: string
+  timestamp?: number
+}
+
 function revalidateCashierAndOwner() {
   revalidatePath('/cashier')
   revalidatePath('/cashier/orders')
@@ -24,9 +31,9 @@ export async function cashierLogoutAction() {
   redirect('/login')
 }
 
-export async function createOrderAction(formData: FormData) {
+export async function createOrderAction(_: OrderActionState, formData: FormData): Promise<OrderActionState> {
   const user = await getCurrentUser()
-  if (!user) redirect('/login')
+  if (!user) return { error: 'Your session has expired. Please sign in again.', timestamp: Date.now() }
 
   const customerName = String(formData.get('customerName') || '').trim()
   const contactNumber = String(formData.get('contactNumber') || '').trim()
@@ -35,6 +42,10 @@ export async function createOrderAction(formData: FormData) {
   const deliveryAddress = String(formData.get('deliveryAddress') || '').trim()
   const paymentStatus = String(formData.get('paymentStatus') || 'paid') as 'paid' | 'unpaid'
   const paymentMethod = String(formData.get('paymentMethod') || 'cash') as 'cash' | 'gcash' | 'bank'
+
+  if (!customerName) {
+    return { error: 'Customer name is required.', timestamp: Date.now() }
+  }
 
   const pricing = calculateLaundryOrder({
     category,
@@ -48,31 +59,42 @@ export async function createOrderAction(formData: FormData) {
     comforterQty: Number(formData.get('comforterQty') || 1),
   })
 
-  const payload = await getPayload({ config })
-  const orderNumber = `YB-${Math.floor(1000 + Math.random() * 9000)}`
+  try {
+    const payload = await getPayload({ config })
+    const orderNumber = `YB-${Math.floor(1000 + Math.random() * 9000)}`
 
-  await payload.create({
-    collection: 'orders',
-    overrideAccess: true,
-    data: {
+    await payload.create({
+      collection: 'orders',
+      overrideAccess: true,
+      data: {
+        orderNumber,
+        customerName,
+        contactNumber,
+        serviceCategory: category,
+        serviceSummary: pricing.summary,
+        weightOrQty: pricing.weightOrQty,
+        fulfillment,
+        deliveryAddress: fulfillment === 'delivery' ? deliveryAddress : '',
+        totalAmount: pricing.total,
+        paymentStatus,
+        paymentMethod,
+        orderStatus: 'washing',
+        recordedBy: user.name || user.email,
+      },
+    })
+
+    revalidateCashierAndOwner()
+    return {
+      success: `Order ${orderNumber} has been recorded successfully.`,
       orderNumber,
-      customerName,
-      contactNumber,
-      serviceCategory: category,
-      serviceSummary: pricing.summary,
-      weightOrQty: pricing.weightOrQty,
-      fulfillment,
-      deliveryAddress: fulfillment === 'delivery' ? deliveryAddress : '',
-      totalAmount: pricing.total,
-      paymentStatus,
-      paymentMethod,
-      orderStatus: 'washing',
-      recordedBy: user.name || user.email,
-    },
-  })
-
-  revalidateCashierAndOwner()
-  redirect('/cashier')
+      timestamp: Date.now(),
+    }
+  } catch (err) {
+    return {
+      error: err instanceof Error ? err.message : 'Unable to record order. Please try again.',
+      timestamp: Date.now(),
+    }
+  }
 }
 
 export async function updateOrderStatusAction(formData: FormData) {
@@ -97,9 +119,9 @@ export async function updateOrderStatusAction(formData: FormData) {
   revalidateCashierAndOwner()
 }
 
-export async function updateOrderDetailsAction(formData: FormData) {
+export async function updateOrderDetailsAction(formData: FormData): Promise<OrderActionState> {
   const user = await getCurrentUser()
-  if (!user) redirect('/login')
+  if (!user) return { error: 'Your session has expired. Please sign in again.', timestamp: Date.now() }
 
   const id = String(formData.get('id') || '')
   const customerName = String(formData.get('customerName') || '').trim()
@@ -117,36 +139,48 @@ export async function updateOrderDetailsAction(formData: FormData) {
     | 'delivering'
     | 'completed'
 
-  if (!id || !customerName) return
+  if (!id || !customerName) {
+    return { error: 'Customer name is required.', timestamp: Date.now() }
+  }
 
-  const payload = await getPayload({ config })
-  const existing = await payload.findByID({
-    collection: 'orders',
-    id,
-    overrideAccess: true,
-  })
+  try {
+    const payload = await getPayload({ config })
+    const existing = await payload.findByID({
+      collection: 'orders',
+      id,
+      overrideAccess: true,
+    })
 
-  if (existing?.orderStatus === 'completed') return
+    if (existing?.orderStatus === 'completed') {
+      return { error: 'Completed orders are locked and cannot be edited.', timestamp: Date.now() }
+    }
 
-  await payload.update({
-    collection: 'orders',
-    id,
-    overrideAccess: true,
-    data: {
-      customerName,
-      contactNumber,
-      serviceSummary,
-      weightOrQty,
-      totalAmount,
-      fulfillment,
-      deliveryAddress: fulfillment === 'delivery' ? deliveryAddress : '',
-      paymentStatus,
-      paymentMethod,
-      orderStatus,
-    },
-  })
+    await payload.update({
+      collection: 'orders',
+      id,
+      overrideAccess: true,
+      data: {
+        customerName,
+        contactNumber,
+        serviceSummary,
+        weightOrQty,
+        totalAmount,
+        fulfillment,
+        deliveryAddress: fulfillment === 'delivery' ? deliveryAddress : '',
+        paymentStatus,
+        paymentMethod,
+        orderStatus,
+      },
+    })
 
-  revalidateCashierAndOwner()
+    revalidateCashierAndOwner()
+    return { success: 'Order details updated successfully.', timestamp: Date.now() }
+  } catch (err) {
+    return {
+      error: err instanceof Error ? err.message : 'Unable to update order.',
+      timestamp: Date.now(),
+    }
+  }
 }
 
 export async function createCashierExpenseAction(formData: FormData) {
