@@ -1,5 +1,6 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
+import { formatServiceSummary } from '@/lib/yellowbell-rates'
 import PageHeader from '../../dashboard/_components/PageHeader'
 import EditOrderModal, { type EditableOrder } from '../_components/EditOrderModal'
 import { updateOrderStatusAction } from '../actions'
@@ -22,7 +23,10 @@ export default async function CashierAllOrdersPage() {
     limit: 200,
   })
 
-  const allOrders = res.docs as EditableOrder[]
+  const allOrders = (res.docs as EditableOrder[]).map((o) => ({
+    ...o,
+    serviceSummary: formatServiceSummary(o.serviceSummary),
+  }))
   const activeOrders = allOrders.filter((o) => o.orderStatus !== 'completed')
   const completedOrders = allOrders.filter((o) => o.orderStatus === 'completed')
 

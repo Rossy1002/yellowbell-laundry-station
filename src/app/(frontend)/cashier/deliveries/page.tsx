@@ -1,5 +1,6 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
+import { formatServiceSummary } from '@/lib/yellowbell-rates'
 import PageHeader from '../../dashboard/_components/PageHeader'
 import { updateOrderStatusAction } from '../actions'
 
@@ -88,7 +89,7 @@ export default async function CashierDeliveriesPage() {
                       <p className="text-xs text-[#746863]">{order.deliveryAddress || 'No address provided'}</p>
                       {order.contactNumber && <p className="text-[11px] text-[#998b84]">{order.contactNumber}</p>}
                     </td>
-                    <td className="px-5 py-4 text-xs text-[#594542]">{order.serviceSummary}</td>
+                    <td className="px-5 py-4 text-xs text-[#594542]">{formatServiceSummary(String(order.serviceSummary))}</td>
                     <td className="px-5 py-4 font-bold">₱{Number(order.totalAmount).toLocaleString()}</td>
                     <td className="px-5 py-4">
                       <span

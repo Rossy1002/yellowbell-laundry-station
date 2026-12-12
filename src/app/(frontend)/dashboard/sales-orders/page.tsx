@@ -1,6 +1,7 @@
 import config from '@payload-config'
 import Link from 'next/link'
 import { getPayload } from 'payload'
+import { formatServiceSummary } from '@/lib/yellowbell-rates'
 import PageHeader from '../_components/PageHeader'
 import OwnerNewOrderModal from './OwnerNewOrderModal'
 
@@ -48,11 +49,12 @@ export default async function SalesOrdersPage({
           ? order.orderStatus === 'washing'
           : order.orderStatus === status
 
+    const formattedService = formatServiceSummary(String(order.serviceSummary || ''))
     const matchesSearch =
       !queryText ||
       String(order.orderNumber || '').toLowerCase().includes(queryText) ||
       String(order.customerName || '').toLowerCase().includes(queryText) ||
-      String(order.serviceSummary || '').toLowerCase().includes(queryText)
+      formattedService.toLowerCase().includes(queryText)
 
     return matchesStatus && matchesSearch
   })
@@ -167,7 +169,7 @@ export default async function SalesOrdersPage({
                     <td className="px-5 py-4 font-bold">{order.orderNumber}</td>
                     <td className="px-5 py-4 font-medium">{order.customerName}</td>
                     <td className="px-5 py-4 text-xs text-[#80736d]">{formattedDate}</td>
-                    <td className="px-5 py-4 text-xs text-[#80736d]">{order.serviceSummary}</td>
+                    <td className="px-5 py-4 text-xs text-[#80736d]">{formatServiceSummary(String(order.serviceSummary))}</td>
                     <td className="px-5 py-4 text-xs font-semibold">
                       {order.fulfillment === 'delivery' ? 'Free Delivery' : 'Walk-in'}
                     </td>
