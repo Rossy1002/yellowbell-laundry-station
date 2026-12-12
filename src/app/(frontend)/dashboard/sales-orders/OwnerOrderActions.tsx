@@ -23,7 +23,7 @@ export default function OwnerOrderActions({ order }: { order: EditableOrder }) {
       setResultModal({
         type: 'ok',
         title: 'Order Deleted',
-        message: `${order.orderNumber} (${order.customerName}) has been removed and totals have been updated.`,
+        message: `${order.orderNumber} (${order.customerName}) has been removed.`,
       })
     }
   }
@@ -41,7 +41,7 @@ export default function OwnerOrderActions({ order }: { order: EditableOrder }) {
         </button>
       </div>
 
-      {/* Confirm Delete Modal */}
+      {/* Confirm Delete Modal (Yellowbell Palette) */}
       {confirmOpen && (
         <div
           role="dialog"
@@ -53,7 +53,7 @@ export default function OwnerOrderActions({ order }: { order: EditableOrder }) {
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-sm rounded-3xl border border-[#e5dcd2] bg-[#fcfaf7] p-7 text-center shadow-2xl"
           >
-            <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-red-100 text-red-700">
+            <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-[#feefb8] text-[#432f2e]">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
@@ -74,8 +74,7 @@ export default function OwnerOrderActions({ order }: { order: EditableOrder }) {
 
             <h3 className="mt-4 text-lg font-extrabold text-[#2b211f]">Delete Order {order.orderNumber}?</h3>
             <p className="mt-1.5 text-sm leading-relaxed text-[#70645e]">
-              This will permanently remove <strong>{order.customerName}</strong>&apos;s order (₱
-              {Number(order.totalAmount).toLocaleString()}) and deduct it from revenue and order counts.
+              This will permanently remove <strong>{order.customerName}</strong>&apos;s order. This action cannot be undone.
             </p>
 
             <div className="mt-6 flex gap-2.5">
@@ -91,7 +90,7 @@ export default function OwnerOrderActions({ order }: { order: EditableOrder }) {
                 type="button"
                 disabled={deleting}
                 onClick={handleConfirmDelete}
-                className="w-1/2 rounded-xl bg-red-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-red-700 disabled:opacity-50"
+                className="w-1/2 rounded-xl bg-[#432f2e] px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#2b211f] disabled:opacity-50"
               >
                 {deleting ? 'Deleting...' : 'Yes, Delete'}
               </button>

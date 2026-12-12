@@ -135,11 +135,11 @@ export default async function SalesOrdersPage({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[960px] text-left text-sm">
+          <table className="w-full min-w-[1040px] text-left text-sm">
             <thead className="bg-[#faf7f2] text-[10px] uppercase tracking-wider text-[#998b84]">
               <tr>
                 {['Order', 'Customer', 'Date', 'Service', 'Fulfillment', 'Payment', 'Amount', 'Status', 'Actions'].map((h) => (
-                  <th key={h} className="px-5 py-3">
+                  <th key={h} className="whitespace-nowrap px-4 py-3">
                     {h}
                   </th>
                 ))}
@@ -182,21 +182,21 @@ export default async function SalesOrdersPage({
                 }
                 return (
                   <tr key={order.id} className="border-t border-[#f0eae3]">
-                    <td className="px-5 py-4 font-bold">{order.orderNumber}</td>
-                    <td className="px-5 py-4 font-medium">{order.customerName}</td>
-                    <td className="px-5 py-4 text-xs text-[#80736d]">{formattedDate}</td>
-                    <td className="px-5 py-4 text-xs text-[#80736d]">{editableOrder.serviceSummary}</td>
-                    <td className="px-5 py-4 text-xs font-semibold">
+                    <td className="whitespace-nowrap px-4 py-4 font-bold">{order.orderNumber}</td>
+                    <td className="px-4 py-4 font-medium">{order.customerName}</td>
+                    <td className="whitespace-nowrap px-4 py-4 text-xs text-[#80736d]">{formattedDate}</td>
+                    <td className="px-4 py-4 text-xs text-[#80736d]">{editableOrder.serviceSummary}</td>
+                    <td className="whitespace-nowrap px-4 py-4 text-xs font-semibold">
                       {order.fulfillment === 'delivery' ? 'Free Delivery' : 'Walk-in'}
                     </td>
-                    <td className="px-5 py-4 text-xs font-bold uppercase text-[#594542]">{order.paymentStatus}</td>
-                    <td className="px-5 py-4 font-bold">₱{Number(order.totalAmount).toLocaleString()}</td>
-                    <td className="px-5 py-4">
-                      <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${statusInfo.badge}`}>
+                    <td className="whitespace-nowrap px-4 py-4 text-xs font-bold uppercase text-[#594542]">{order.paymentStatus}</td>
+                    <td className="whitespace-nowrap px-4 py-4 font-bold">₱{Number(order.totalAmount).toLocaleString()}</td>
+                    <td className="whitespace-nowrap px-4 py-4">
+                      <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${statusInfo.badge}`}>
                         {statusInfo.label}
                       </span>
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="whitespace-nowrap px-4 py-4">
                       <OwnerOrderActions order={editableOrder} />
                     </td>
                   </tr>
