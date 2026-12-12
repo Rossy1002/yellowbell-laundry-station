@@ -6,17 +6,17 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'Yellowbell Laundry Station',
     short_name: 'Yellowbell',
     description: 'Accounting Information System & Counter POS for Yellowbell Laundry Station',
-    start_url: '/login',
+    start_url: '/',
     scope: '/',
     display: 'standalone',
-    background_color: '#feefb8',
+    background_color: '#ffffff',
     theme_color: '#432f2e',
     orientation: 'any',
     icons: [
       {
-        src: '/yellowbell-logo.png',
-        sizes: '192x192',
-        type: 'image/png',
+        src: '/app-icon.svg',
+        sizes: 'any',
+        type: 'image/svg+xml',
         purpose: 'any',
       },
       {
