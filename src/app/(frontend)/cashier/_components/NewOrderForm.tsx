@@ -128,7 +128,6 @@ export default function NewOrderForm({
             <h2 className="text-base font-bold text-[#2b211f]">New Laundry Order</h2>
             <p className="mt-0.5 text-xs text-[#998b84]">Auto-computes based on official Yellowbell rates</p>
           </div>
-          <span className="rounded-full bg-[#ffec00] px-3 py-1 text-xs font-extrabold text-[#432f2e]">POS Entry</span>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -411,7 +410,7 @@ export default function NewOrderForm({
             disabled={isPending}
             className="w-full rounded-xl bg-[#432f2e] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#2b211f] disabled:opacity-50 sm:w-auto"
           >
-            {isPending ? 'Recording...' : 'Save & Record Order →'}
+            {isPending ? 'Recording...' : 'Create Order'}
           </button>
         </div>
       </form>
