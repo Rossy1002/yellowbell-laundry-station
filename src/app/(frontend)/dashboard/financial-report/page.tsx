@@ -1,6 +1,7 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 import PageHeader from '../_components/PageHeader'
+import ExportReportButtons from './ExportReportButtons'
 
 export const dynamic = 'force-dynamic'
 
@@ -81,13 +82,29 @@ export default async function FinancialReportPage() {
     ['Machine Maintenance & Petty Cash', maintenanceMiscCost],
   ] as const
 
+  const exportPayload = {
+    periodLabel: monthYearLabel,
+    statusLabel: netIncome >= 0 ? 'Profitable' : 'Deficit',
+    walkInRevenue,
+    deliveryOrdersRevenue,
+    unpaidReceivables,
+    grossCollectedRevenue,
+    expenseLines: expenseLines.map(([label, amount]) => ({ label, amount })),
+    netIncome,
+  }
+
   return (
     <>
-      <PageHeader
-        eyebrow={monthYearLabel}
-        title="Financial Report"
-        description="Live profitability, cash flow, and operating expense statement from recorded shop transactions."
-      />
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+        <PageHeader
+          eyebrow={monthYearLabel}
+          title="Financial Report"
+          description="Live profitability, cash flow, and operating expense statement from recorded shop transactions."
+        />
+        <div className="sm:pt-2">
+          <ExportReportButtons data={exportPayload} />
+        </div>
+      </div>
 
       <section className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
         <article className="rounded-2xl border border-[#e5dcd2] bg-white p-6 sm:p-8">
