@@ -1,12 +1,13 @@
 import config from '@payload-config'
 import Link from 'next/link'
 import { getPayload } from 'payload'
+import { formatServiceSummary } from '@/lib/yellowbell-rates'
 import PageHeader from './_components/PageHeader'
 
 export const dynamic = 'force-dynamic'
 
 const STATUS_META: Record<string, { label: string; badge: string }> = {
-  washing: { label: 'Washing / In Progress', badge: 'bg-[#feefb8] text-[#432f2e]' },
+  washing: { label: 'In Progress', badge: 'bg-[#feefb8] text-[#432f2e]' },
   ready: { label: 'Ready for Pickup', badge: 'bg-[#c4dae8] text-[#2b211f]' },
   delivering: { label: 'Out for Delivery', badge: 'bg-[#e8dff5] text-[#3f2c59]' },
   completed: { label: 'Completed', badge: 'bg-[#eff4e8] text-[#58713e]' },
@@ -40,8 +41,8 @@ export default async function DashboardPage() {
   const accountsReceivable = unpaidOrders.reduce((sum, o) => sum + Number(o.totalAmount || 0), 0)
 
   const totalExpenses = expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0)
-  const netProfit = collectedRevenue - totalExpenses
-  const profitMargin = collectedRevenue > 0 ? ((netProfit / collectedRevenue) * 100).toFixed(1) : '0.0'
+  const netIncome = collectedRevenue - totalExpenses
+  const profitMargin = collectedRevenue > 0 ? ((netIncome / collectedRevenue) * 100).toFixed(1) : '0.0'
 
   const cards = [
     {
@@ -66,8 +67,8 @@ export default async function DashboardPage() {
       note: 'shop operating costs',
     },
     {
-      label: 'Net Profit',
-      value: `${netProfit < 0 ? '-' : ''}₱${Math.abs(netProfit).toLocaleString()}`,
+      label: 'Net Income',
+      value: `${netIncome < 0 ? '-' : ''}₱${Math.abs(netIncome).toLocaleString()}`,
       change: `${profitMargin}% margin`,
       tone: 'bg-[#feefb8] text-[#2b211f]',
       note: 'collected less expenses',
@@ -99,8 +100,8 @@ export default async function DashboardPage() {
   // Order mix by serviceCategory
   const totalOrdersCount = orders.length
   const mixCategories = [
-    { key: 'full-regular', label: 'Full Regular', color: '#432f2e', dotClass: 'bg-[#432f2e]' },
-    { key: 'full-heavy', label: 'Bedsheets / Jeans', color: '#c4dae8', dotClass: 'bg-[#c4dae8]' },
+    { key: 'full-regular', label: 'Full Service', color: '#432f2e', dotClass: 'bg-[#432f2e]' },
+    { key: 'full-heavy', label: 'Heavy Load', color: '#c4dae8', dotClass: 'bg-[#c4dae8]' },
     { key: 'self-service', label: 'Self Service', color: '#feefb8', dotClass: 'bg-[#feefb8]' },
     { key: 'comforter', label: 'Comforter', color: '#e9ded4', dotClass: 'bg-[#e9ded4]' },
   ]
@@ -268,7 +269,7 @@ export default async function DashboardPage() {
                   <tr key={order.id} className="border-t border-[#f0eae3]">
                     <td className="px-6 py-4 font-bold">{order.orderNumber}</td>
                     <td className="px-6 py-4 font-medium">{order.customerName}</td>
-                    <td className="px-6 py-4 text-xs text-[#756861]">{order.serviceSummary}</td>
+                    <td className="px-6 py-4 text-xs text-[#756861]">{formatServiceSummary(String(order.serviceSummary))}</td>
                     <td className="px-6 py-4 text-xs font-semibold uppercase text-[#756861]">{order.paymentStatus}</td>
                     <td className="px-6 py-4 font-semibold">₱{Number(order.totalAmount).toLocaleString()}</td>
                     <td className="px-6 py-4">

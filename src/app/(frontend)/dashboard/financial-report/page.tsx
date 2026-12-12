@@ -62,8 +62,8 @@ export default async function FinancialReportPage() {
   const totalOperatingExpenses =
     suppliesCost + payrollCost + electricityCost + waterLpgCost + fuelCost + maintenanceMiscCost
 
-  const netProfit = grossCollectedRevenue - totalOperatingExpenses
-  const netMargin = grossCollectedRevenue > 0 ? ((netProfit / grossCollectedRevenue) * 100).toFixed(1) : '0.0'
+  const netIncome = grossCollectedRevenue - totalOperatingExpenses
+  const netMargin = grossCollectedRevenue > 0 ? ((netIncome / grossCollectedRevenue) * 100).toFixed(1) : '0.0'
 
   // All-time totals for comparison card
   const allTimeRevenue = orders
@@ -98,10 +98,10 @@ export default async function FinancialReportPage() {
             </div>
             <span
               className={`rounded-xl px-3 py-2 text-xs font-bold ${
-                netProfit >= 0 ? 'bg-[#feefb8] text-[#432f2e]' : 'bg-red-100 text-red-800'
+                netIncome >= 0 ? 'bg-[#feefb8] text-[#432f2e]' : 'bg-red-100 text-red-800'
               }`}
             >
-              {netProfit >= 0 ? 'Profitable' : 'Deficit'}
+              {netIncome >= 0 ? 'Profitable' : 'Deficit'}
             </span>
           </div>
 
@@ -132,9 +132,9 @@ export default async function FinancialReportPage() {
             ))}
 
             <div className="mt-4 flex justify-between rounded-xl bg-[#432f2e] px-4 py-4 text-base text-white">
-              <b>Net profit</b>
+              <b>Net income</b>
               <b>
-                {netProfit < 0 ? '-' : ''}₱{Math.abs(netProfit).toLocaleString()}
+                {netIncome < 0 ? '-' : ''}₱{Math.abs(netIncome).toLocaleString()}
               </b>
             </div>
           </div>
@@ -154,7 +154,7 @@ export default async function FinancialReportPage() {
               {[
                 ['Total Collected Revenue', `₱${allTimeRevenue.toLocaleString()}`, `${orders.filter((o) => o.paymentStatus === 'paid').length} paid orders`],
                 ['Total Recorded Expenses', `₱${allTimeExpenses.toLocaleString()}`, `${expenses.length} entries`],
-                ['Cumulative Net Profit', `${allTimeNet < 0 ? '-' : ''}₱${Math.abs(allTimeNet).toLocaleString()}`, 'Live balance'],
+                ['Cumulative Net Income', `${allTimeNet < 0 ? '-' : ''}₱${Math.abs(allTimeNet).toLocaleString()}`, 'Live balance'],
               ].map(([label, value, tag]) => (
                 <div key={label} className="flex items-end justify-between border-b border-[#eee7df] pb-4 last:border-none last:pb-0">
                   <div>

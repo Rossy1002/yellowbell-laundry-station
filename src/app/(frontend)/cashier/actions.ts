@@ -54,10 +54,16 @@ export async function createOrderAction(_: OrderActionState, formData: FormData)
     dryType: String(formData.get('dryType') || 'none') as 'none' | 'regular' | 'heavy',
     extraDryCycles: Number(formData.get('extraDryCycles') || 0),
     folding: formData.get('folding') === 'on',
-    weightKg: Number(formData.get('weightKg') || 1),
+    weightKg: Number(formData.get('weightKg') || (category === 'full-heavy' ? 5 : 7)),
     comforterSize: String(formData.get('comforterSize') || 'single') as 'single' | 'queen' | 'king',
     comforterQty: Number(formData.get('comforterQty') || 1),
   })
+
+  const rawCustomAmount = formData.get('customAmount')
+  const parsedCustomAmount =
+    rawCustomAmount !== null && String(rawCustomAmount).trim() !== '' ? Number(rawCustomAmount) : NaN
+  const finalTotal =
+    !Number.isNaN(parsedCustomAmount) && parsedCustomAmount >= 0 ? parsedCustomAmount : pricing.total
 
   try {
     const payload = await getPayload({ config })
@@ -75,7 +81,7 @@ export async function createOrderAction(_: OrderActionState, formData: FormData)
         weightOrQty: pricing.weightOrQty,
         fulfillment,
         deliveryAddress: fulfillment === 'delivery' ? deliveryAddress : '',
-        totalAmount: pricing.total,
+        totalAmount: finalTotal,
         paymentStatus,
         paymentMethod,
         orderStatus: 'washing',

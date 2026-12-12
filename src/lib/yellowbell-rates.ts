@@ -9,10 +9,12 @@ export const YELLOWBELL_RATES = {
   fullRegular: {
     upTo7kg: 175,
     upTo8kg: 200,
+    minKg: 7,
     maxKgPerLoad: 8,
   },
   fullHeavy: {
     perLoad: 200,
+    minKg: 5,
     maxKgPerLoad: 5,
   },
   comforter: {
@@ -30,7 +32,7 @@ export interface OrderPricingInput {
   dryType?: 'none' | 'regular' | 'heavy'
   extraDryCycles?: number
   folding?: boolean
-  // Full service weight
+  // Full service & Heavy load weight
   weightKg?: number
   // Comforter options
   comforterSize?: 'single' | 'queen' | 'king'
@@ -54,10 +56,10 @@ export function calculateLaundryOrder(input: OrderPricingInput): {
     }
     if (input.dryType === 'regular') {
       perLoadCost += YELLOWBELL_RATES.selfService.regularDry
-      parts.push('Regular Dry 30m (₱60)')
+      parts.push('Regular Dry 30min (₱60)')
     } else if (input.dryType === 'heavy') {
       perLoadCost += YELLOWBELL_RATES.selfService.heavyDry
-      parts.push('Heavy Dry 30m (₱70)')
+      parts.push('Heavy Dry 30min (₱70)')
     }
     if (input.folding) {
       perLoadCost += YELLOWBELL_RATES.selfService.folding
@@ -66,7 +68,7 @@ export function calculateLaundryOrder(input: OrderPricingInput): {
 
     const extraCost = extraCycles * YELLOWBELL_RATES.selfService.extraDry
     if (extraCycles > 0) {
-      parts.push(`Extra Dry ×${extraCycles} (₱${extraCost})`)
+      parts.push(`Extra 10min Dry ×${extraCycles} (₱${extraCost})`)
     }
 
     const total = perLoadCost * loads + extraCost
@@ -78,7 +80,7 @@ export function calculateLaundryOrder(input: OrderPricingInput): {
   }
 
   if (input.category === 'full-regular') {
-    const kg = Math.max(0.5, Number(input.weightKg || 1))
+    const kg = Math.max(YELLOWBELL_RATES.fullRegular.minKg, Number(input.weightKg || 7))
     const fullLoads = Math.floor(kg / 8)
     const remainder = Number((kg % 8).toFixed(2))
     let total = fullLoads * 200
@@ -88,18 +90,18 @@ export function calculateLaundryOrder(input: OrderPricingInput): {
     const totalLoads = fullLoads + (remainder > 0 ? 1 : 0)
     return {
       total,
-      summary: `Full Service Regular (${kg} kg • ${totalLoads} load${totalLoads > 1 ? 's' : ''})`,
+      summary: `Full Service (${kg} kg • ${totalLoads} load${totalLoads > 1 ? 's' : ''})`,
       weightOrQty: kg,
     }
   }
 
   if (input.category === 'full-heavy') {
-    const kg = Math.max(0.5, Number(input.weightKg || 1))
+    const kg = Math.max(YELLOWBELL_RATES.fullHeavy.minKg, Number(input.weightKg || 5))
     const loads = Math.ceil(kg / 5)
     const total = loads * YELLOWBELL_RATES.fullHeavy.perLoad
     return {
       total,
-      summary: `Full Service Bedsheets/Jeans (${kg} kg • ${loads} load${loads > 1 ? 's' : ''} @ ₱200)`,
+      summary: `Heavy Load (${kg} kg • ${loads} load${loads > 1 ? 's' : ''} @ ₱200)`,
       weightOrQty: kg,
     }
   }
@@ -114,4 +116,12 @@ export function calculateLaundryOrder(input: OrderPricingInput): {
     summary: `Comforter — ${label} (${qty} pc${qty > 1 ? 's' : ''} @ ₱${rate})`,
     weightOrQty: qty,
   }
+}
+
+/** Normalizes legacy service summary strings so older database records match current naming */
+export function formatServiceSummary(summary: string): string {
+  return String(summary || '')
+    .replace(/^Full Service Regular/i, 'Full Service')
+    .replace(/^Full Service Bedsheets\/Jeans/i, 'Heavy Load')
+    .replace(/30m\b/g, '30min')
 }
