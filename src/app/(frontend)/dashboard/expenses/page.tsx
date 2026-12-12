@@ -3,7 +3,7 @@ import { getPayload } from 'payload'
 import { EXPENSE_CATEGORY_LABELS } from '@/collections/Expenses'
 import PageHeader from '../_components/PageHeader'
 import AddExpenseModal from './AddExpenseModal'
-import { deleteOwnerExpenseAction } from './actions'
+import DeleteExpenseButton from './DeleteExpenseButton'
 
 export const dynamic = 'force-dynamic'
 
@@ -147,15 +147,7 @@ export default async function ExpensesPage() {
                 </span>
                 <span className="hidden text-xs text-[#80736d] sm:block">{exp.expenseDate}</span>
                 <b className="text-sm">₱{Number(exp.amount).toLocaleString()}</b>
-                <form action={deleteOwnerExpenseAction}>
-                  <input type="hidden" name="id" value={String(exp.id)} />
-                  <button
-                    type="submit"
-                    className="rounded-lg border border-red-200 px-2.5 py-1 text-[11px] font-bold text-red-700 hover:bg-red-50"
-                  >
-                    Delete
-                  </button>
-                </form>
+                <DeleteExpenseButton id={exp.id} title={String(exp.title)} amount={Number(exp.amount || 0)} />
               </div>
             ))}
           </div>
