@@ -49,6 +49,7 @@ function PasswordField({
         minLength={8}
         required={required}
         placeholder={placeholder}
+        autoComplete="new-password"
         className="w-full rounded-xl border border-[#e4dacf] bg-[#fcfaf7] py-2.5 pl-3.5 pr-10 text-sm outline-none focus:border-[#432f2e]"
       />
       <button
@@ -201,12 +202,13 @@ export default function StaffManagement({
         </div>
 
         {/* Add New Account Form */}
-        <form action={staffFormAction} className="mt-6 grid gap-4 sm:grid-cols-5">
+        <form action={staffFormAction} autoComplete="off" className="mt-6 grid gap-4 sm:grid-cols-5">
           <label className="block">
             <span className="mb-1.5 block text-xs font-bold text-[#432f2e]">Full name</span>
             <input
               name="name"
               required
+              autoComplete="off"
               placeholder="e.g. Ana Reyes"
               className="w-full rounded-xl border border-[#e4dacf] bg-[#fcfaf7] px-3.5 py-2.5 text-sm outline-none focus:border-[#432f2e]"
             />
@@ -217,6 +219,7 @@ export default function StaffManagement({
               name="email"
               type="email"
               required
+              autoComplete="off"
               placeholder="cashier@yellowbell.ph"
               className="w-full rounded-xl border border-[#e4dacf] bg-[#fcfaf7] px-3.5 py-2.5 text-sm outline-none focus:border-[#432f2e]"
             />
