@@ -30,7 +30,7 @@ export default async function ReadyForPickupPage() {
       <section className="overflow-hidden rounded-2xl border border-[#e5dcd2] bg-white shadow-[0_8px_30px_rgba(67,47,46,.04)]">
         <div className="border-b border-[#eee7df] px-5 py-5 sm:px-6">
           <h2 className="text-sm font-bold">Ready Loads ({readyOrders.length})</h2>
-          <p className="mt-1 text-xs text-[#998b84]">Collect any remaining balance and mark as Completed once claimed</p>
+          <p className="mt-1 text-xs text-[#998b84]">Collect any remaining balance and mark as claimed once picked up</p>
         </div>
 
         <div className="overflow-x-auto">
@@ -83,7 +83,7 @@ export default async function ReadyForPickupPage() {
                         <input type="hidden" name="id" value={String(order.id)} />
                         <input type="hidden" name="orderStatus" value="completed" />
                         <button className="rounded-lg bg-[#432f2e] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#2b211f]">
-                          Mark Claimed / Complete
+                          Mark as Claimed
                         </button>
                       </form>
                     </div>

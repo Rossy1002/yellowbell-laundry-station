@@ -54,7 +54,7 @@ export default async function CashierDashboardPage() {
   const maxRevenue = Math.max(...days.map((d) => d.revenue), 200)
 
   const shiftCards = [
-    { label: 'Active Loads', value: `${activeOrders.length}`, note: 'washing / ready / delivery', tone: 'bg-[#432f2e] text-white' },
+    { label: 'Active Loads', value: `${activeOrders.length}`, note: 'in progress / ready / delivery', tone: 'bg-[#432f2e] text-white' },
     { label: 'Ready for Pickup', value: `${readyCount}`, note: 'awaiting customer pickup', tone: 'bg-[#c4dae8] text-[#2b211f]' },
     { label: 'For Delivery', value: `${deliveryCount}`, note: 'active delivery orders', tone: 'bg-[#feefb8] text-[#2b211f]' },
     { label: 'Cash / Paid Collected', value: `₱${paidTotal.toLocaleString()}`, note: `₱${unpaidTotal.toLocaleString()} unpaid AR`, tone: 'bg-white text-[#2b211f]' },
@@ -195,7 +195,8 @@ export default async function CashierDashboardPage() {
                       <form action={updateOrderStatusAction}>
                         <input type="hidden" name="id" value={String(order.id)} />
                         <input
-                          type="hidden" name="orderStatus"
+                          type="hidden"
+                          name="orderStatus"
                           value={
                             order.orderStatus === 'washing'
                               ? order.fulfillment === 'delivery'

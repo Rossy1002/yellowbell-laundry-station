@@ -5,6 +5,12 @@ import { updateOrderStatusAction } from '../actions'
 
 export const dynamic = 'force-dynamic'
 
+const STAGE_META: Record<string, { label: string; badge: string }> = {
+  washing: { label: 'In Progress', badge: 'bg-[#feefb8] text-[#432f2e]' },
+  ready: { label: 'Ready for Pickup', badge: 'bg-[#c4dae8] text-[#2b211f]' },
+  delivering: { label: 'Out for Delivery', badge: 'bg-[#e8dff5] text-[#3f2c59]' },
+}
+
 export default async function CashierDeliveriesPage() {
   const payload = await getPayload({ config })
   const res = await payload.find({
@@ -18,7 +24,7 @@ export default async function CashierDeliveriesPage() {
   })
 
   const deliveryOrders = res.docs
-  const washingCount = deliveryOrders.filter((o) => o.orderStatus === 'washing').length
+  const inProgressCount = deliveryOrders.filter((o) => o.orderStatus === 'washing').length
   const outCount = deliveryOrders.filter((o) => o.orderStatus === 'delivering').length
 
   return (
@@ -35,8 +41,8 @@ export default async function CashierDeliveriesPage() {
           <p className="mt-4 text-3xl font-bold">{deliveryOrders.length}</p>
         </article>
         <article className="rounded-2xl border border-[#432f2e]/10 bg-[#feefb8] p-5 text-[#2b211f]">
-          <p className="text-xs font-bold uppercase tracking-[0.12em] opacity-70">Preparing / Washing</p>
-          <p className="mt-4 text-3xl font-bold">{washingCount}</p>
+          <p className="text-xs font-bold uppercase tracking-[0.12em] opacity-70">In Progress</p>
+          <p className="mt-4 text-3xl font-bold">{inProgressCount}</p>
         </article>
         <article className="rounded-2xl border border-[#432f2e]/10 bg-[#c4dae8] p-5 text-[#2b211f]">
           <p className="text-xs font-bold uppercase tracking-[0.12em] opacity-70">Out for Delivery</p>
@@ -69,58 +75,68 @@ export default async function CashierDeliveriesPage() {
                   </td>
                 </tr>
               )}
-              {deliveryOrders.map((order) => (
-                <tr key={order.id} className="border-t border-[#f0eae3]">
-                  <td className="px-5 py-4 font-bold">{order.orderNumber}</td>
-                  <td className="px-5 py-4">
-                    <p className="font-semibold">{order.customerName}</p>
-                    <p className="text-xs text-[#746863]">{order.deliveryAddress || 'No address provided'}</p>
-                    {order.contactNumber && <p className="text-[11px] text-[#998b84]">{order.contactNumber}</p>}
-                  </td>
-                  <td className="px-5 py-4 text-xs text-[#594542]">{order.serviceSummary}</td>
-                  <td className="px-5 py-4 font-bold">₱{Number(order.totalAmount).toLocaleString()}</td>
-                  <td className="px-5 py-4">
-                    <span
-                      className={`rounded-full px-2.5 py-1 text-xs font-bold ${
-                        order.paymentStatus === 'paid' ? 'bg-[#eff4e8] text-[#58713e]' : 'bg-[#feefb8] text-[#432f2e]'
-                      }`}
-                    >
-                      {order.paymentStatus === 'paid' ? 'Paid' : 'COD / Unpaid'}
-                    </span>
-                  </td>
-                  <td className="px-5 py-4 text-xs font-bold capitalize text-[#432f2e]">{order.orderStatus}</td>
-                  <td className="px-5 py-4">
-                    <div className="flex flex-wrap items-center gap-2">
-                      {order.paymentStatus === 'unpaid' && (
-                        <form action={updateOrderStatusAction}>
-                          <input type="hidden" name="id" value={String(order.id)} />
-                          <input type="hidden" name="markPaid" value="true" />
-                          <button className="rounded-lg border border-[#432f2e] px-2.5 py-1.5 text-xs font-bold text-[#432f2e] hover:bg-[#faf7f2]">
-                            Collect COD
-                          </button>
-                        </form>
-                      )}
-                      {order.orderStatus !== 'delivering' ? (
-                        <form action={updateOrderStatusAction}>
-                          <input type="hidden" name="id" value={String(order.id)} />
-                          <input type="hidden" name="orderStatus" value="delivering" />
-                          <button className="rounded-lg bg-[#432f2e] px-2.5 py-1.5 text-xs font-bold text-white hover:bg-[#2b211f]">
-                            Out for Delivery
-                          </button>
-                        </form>
-                      ) : (
-                        <form action={updateOrderStatusAction}>
-                          <input type="hidden" name="id" value={String(order.id)} />
-                          <input type="hidden" name="orderStatus" value="completed" />
-                          <button className="rounded-lg bg-[#432f2e] px-2.5 py-1.5 text-xs font-bold text-white hover:bg-[#2b211f]">
-                            Mark Delivered
-                          </button>
-                        </form>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
+              {deliveryOrders.map((order) => {
+                const stageInfo = STAGE_META[String(order.orderStatus)] || {
+                  label: String(order.orderStatus),
+                  badge: 'bg-[#f5f0ea] text-[#432f2e]',
+                }
+                return (
+                  <tr key={order.id} className="border-t border-[#f0eae3]">
+                    <td className="px-5 py-4 font-bold">{order.orderNumber}</td>
+                    <td className="px-5 py-4">
+                      <p className="font-semibold">{order.customerName}</p>
+                      <p className="text-xs text-[#746863]">{order.deliveryAddress || 'No address provided'}</p>
+                      {order.contactNumber && <p className="text-[11px] text-[#998b84]">{order.contactNumber}</p>}
+                    </td>
+                    <td className="px-5 py-4 text-xs text-[#594542]">{order.serviceSummary}</td>
+                    <td className="px-5 py-4 font-bold">₱{Number(order.totalAmount).toLocaleString()}</td>
+                    <td className="px-5 py-4">
+                      <span
+                        className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                          order.paymentStatus === 'paid' ? 'bg-[#eff4e8] text-[#58713e]' : 'bg-[#feefb8] text-[#432f2e]'
+                        }`}
+                      >
+                        {order.paymentStatus === 'paid' ? 'Paid' : 'COD / Unpaid'}
+                      </span>
+                    </td>
+                    <td className="px-5 py-4">
+                      <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${stageInfo.badge}`}>
+                        {stageInfo.label}
+                      </span>
+                    </td>
+                    <td className="px-5 py-4">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {order.paymentStatus === 'unpaid' && (
+                          <form action={updateOrderStatusAction}>
+                            <input type="hidden" name="id" value={String(order.id)} />
+                            <input type="hidden" name="markPaid" value="true" />
+                            <button className="rounded-lg border border-[#432f2e] px-2.5 py-1.5 text-xs font-bold text-[#432f2e] hover:bg-[#faf7f2]">
+                              Collect COD
+                            </button>
+                          </form>
+                        )}
+                        {order.orderStatus !== 'delivering' ? (
+                          <form action={updateOrderStatusAction}>
+                            <input type="hidden" name="id" value={String(order.id)} />
+                            <input type="hidden" name="orderStatus" value="delivering" />
+                            <button className="rounded-lg bg-[#432f2e] px-2.5 py-1.5 text-xs font-bold text-white hover:bg-[#2b211f]">
+                              Out for Delivery
+                            </button>
+                          </form>
+                        ) : (
+                          <form action={updateOrderStatusAction}>
+                            <input type="hidden" name="id" value={String(order.id)} />
+                            <input type="hidden" name="orderStatus" value="completed" />
+                            <button className="rounded-lg bg-[#432f2e] px-2.5 py-1.5 text-xs font-bold text-white hover:bg-[#2b211f]">
+                              Mark Delivered
+                            </button>
+                          </form>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>
