@@ -2,8 +2,10 @@ import config from '@payload-config'
 import Link from 'next/link'
 import { getPayload } from 'payload'
 import { formatServiceSummary } from '@/lib/yellowbell-rates'
+import type { EditableOrder } from '../../cashier/_components/EditOrderModal'
 import PageHeader from '../_components/PageHeader'
 import OwnerNewOrderModal from './OwnerNewOrderModal'
+import OwnerOrderActions from './OwnerOrderActions'
 
 export const dynamic = 'force-dynamic'
 
@@ -133,10 +135,10 @@ export default async function SalesOrdersPage({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[840px] text-left text-sm">
+          <table className="w-full min-w-[960px] text-left text-sm">
             <thead className="bg-[#faf7f2] text-[10px] uppercase tracking-wider text-[#998b84]">
               <tr>
-                {['Order', 'Customer', 'Date', 'Service', 'Fulfillment', 'Payment', 'Amount', 'Status'].map((h) => (
+                {['Order', 'Customer', 'Date', 'Service', 'Fulfillment', 'Payment', 'Amount', 'Status', 'Actions'].map((h) => (
                   <th key={h} className="px-5 py-3">
                     {h}
                   </th>
@@ -146,7 +148,7 @@ export default async function SalesOrdersPage({
             <tbody>
               {filteredOrders.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-6 py-8 text-center text-xs text-[#998b84]">
+                  <td colSpan={9} className="px-6 py-8 text-center text-xs text-[#998b84]">
                     No orders match the current filter.
                   </td>
                 </tr>
@@ -164,12 +166,26 @@ export default async function SalesOrdersPage({
                       minute: '2-digit',
                     })
                   : '—'
+                const editableOrder: EditableOrder = {
+                  id: order.id,
+                  orderNumber: String(order.orderNumber || ''),
+                  customerName: String(order.customerName || ''),
+                  contactNumber: order.contactNumber || '',
+                  serviceSummary: formatServiceSummary(String(order.serviceSummary || '')),
+                  weightOrQty: Number(order.weightOrQty || 1),
+                  fulfillment: (order.fulfillment === 'delivery' ? 'delivery' : 'walk-in') as 'walk-in' | 'delivery',
+                  deliveryAddress: order.deliveryAddress || '',
+                  totalAmount: Number(order.totalAmount || 0),
+                  paymentStatus: (order.paymentStatus === 'unpaid' ? 'unpaid' : 'paid') as 'paid' | 'unpaid',
+                  paymentMethod: (order.paymentMethod || 'cash') as 'cash' | 'gcash' | 'bank',
+                  orderStatus: (order.orderStatus || 'washing') as EditableOrder['orderStatus'],
+                }
                 return (
                   <tr key={order.id} className="border-t border-[#f0eae3]">
                     <td className="px-5 py-4 font-bold">{order.orderNumber}</td>
                     <td className="px-5 py-4 font-medium">{order.customerName}</td>
                     <td className="px-5 py-4 text-xs text-[#80736d]">{formattedDate}</td>
-                    <td className="px-5 py-4 text-xs text-[#80736d]">{formatServiceSummary(String(order.serviceSummary))}</td>
+                    <td className="px-5 py-4 text-xs text-[#80736d]">{editableOrder.serviceSummary}</td>
                     <td className="px-5 py-4 text-xs font-semibold">
                       {order.fulfillment === 'delivery' ? 'Free Delivery' : 'Walk-in'}
                     </td>
@@ -179,6 +195,9 @@ export default async function SalesOrdersPage({
                       <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${statusInfo.badge}`}>
                         {statusInfo.label}
                       </span>
+                    </td>
+                    <td className="px-5 py-4">
+                      <OwnerOrderActions order={editableOrder} />
                     </td>
                   </tr>
                 )

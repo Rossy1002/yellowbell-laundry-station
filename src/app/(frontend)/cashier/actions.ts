@@ -157,8 +157,9 @@ export async function updateOrderDetailsAction(formData: FormData): Promise<Orde
       overrideAccess: true,
     })
 
-    if (existing?.orderStatus === 'completed') {
-      return { error: 'Completed orders are locked and cannot be edited.', timestamp: Date.now() }
+    // Cashiers cannot edit completed orders; Shop Owners can edit any order
+    if (existing?.orderStatus === 'completed' && user.role !== 'owner') {
+      return { error: 'Completed orders are locked and cannot be edited by staff.', timestamp: Date.now() }
     }
 
     await payload.update({
@@ -184,6 +185,35 @@ export async function updateOrderDetailsAction(formData: FormData): Promise<Orde
   } catch (err) {
     return {
       error: err instanceof Error ? err.message : 'Unable to update order.',
+      timestamp: Date.now(),
+    }
+  }
+}
+
+export async function deleteOrderAction(formData: FormData): Promise<OrderActionState> {
+  const user = await getCurrentUser()
+  if (!user) return { error: 'Your session has expired. Please sign in again.', timestamp: Date.now() }
+
+  if (user.role !== 'owner') {
+    return { error: 'Only the Shop Owner is authorized to delete orders.', timestamp: Date.now() }
+  }
+
+  const id = String(formData.get('id') || '')
+  if (!id) return { error: 'Invalid order ID.', timestamp: Date.now() }
+
+  try {
+    const payload = await getPayload({ config })
+    await payload.delete({
+      collection: 'orders',
+      id,
+      overrideAccess: true,
+    })
+
+    revalidateCashierAndOwner()
+    return { success: 'Order has been permanently deleted.', timestamp: Date.now() }
+  } catch (err) {
+    return {
+      error: err instanceof Error ? err.message : 'Unable to delete order.',
       timestamp: Date.now(),
     }
   }

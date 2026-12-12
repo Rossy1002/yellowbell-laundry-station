@@ -18,7 +18,13 @@ export type EditableOrder = {
   orderStatus: 'washing' | 'ready' | 'delivering' | 'completed'
 }
 
-export default function EditOrderModal({ order }: { order: EditableOrder }) {
+export default function EditOrderModal({
+  order,
+  titleLabel = 'Edit Active Order',
+}: {
+  order: EditableOrder
+  titleLabel?: string
+}) {
   const [open, setOpen] = useState(false)
   const [fulfillment, setFulfillment] = useState<'walk-in' | 'delivery'>(order.fulfillment)
   const [modal, setModal] = useState<{ type: 'ok' | 'err'; title: string; message: string } | null>(null)
@@ -87,7 +93,7 @@ export default function EditOrderModal({ order }: { order: EditableOrder }) {
           >
             <div className="mb-5 flex items-center justify-between border-b border-[#efe8df] pb-4">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#8a776d]">Edit Active Order</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#8a776d]">{titleLabel}</p>
                 <h3 className="text-xl font-bold text-[#2b211f]">{order.orderNumber}</h3>
               </div>
               <button
