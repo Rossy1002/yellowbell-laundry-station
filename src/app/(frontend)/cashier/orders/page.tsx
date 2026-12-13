@@ -47,12 +47,80 @@ export default async function CashierAllOrdersPage() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] text-left text-sm">
+        {/* Mobile / Tablet Stacked Cards (No Horizontal Swipe Needed) */}
+        <div className="divide-y divide-[#f0eae3] lg:hidden">
+          {activeOrders.length === 0 && (
+            <div className="px-5 py-8 text-center text-xs text-[#998b84]">
+              No active orders found.
+            </div>
+          )}
+          {activeOrders.map((order) => {
+            const statusInfo = STATUS_LABELS[order.orderStatus] || {
+              label: order.orderStatus,
+              badge: 'bg-[#f5f0ea] text-[#432f2e]',
+            }
+            return (
+              <div key={order.id} className="space-y-3 p-4 sm:p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#80736d]">
+                        {order.orderNumber}
+                      </span>
+                      <span className="inline-flex items-center whitespace-nowrap rounded-full bg-[#faf7f2] px-2.5 py-0.5 text-[11px] font-semibold text-[#594542]">
+                        {order.fulfillment === 'delivery' ? 'Free Delivery' : 'Walk-in'}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-sm font-bold text-[#2b211f]">{order.customerName}</p>
+                    {order.deliveryAddress && (
+                      <p className="mt-0.5 text-xs text-[#80736d]">{order.deliveryAddress}</p>
+                    )}
+                  </div>
+
+                  <div className="text-right">
+                    <p className="text-sm font-bold text-[#2b211f]">₱{Number(order.totalAmount).toLocaleString()}</p>
+                    <span
+                      className={`mt-1 inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                        order.paymentStatus === 'paid' ? 'bg-[#eff4e8] text-[#58713e]' : 'bg-[#feefb8] text-[#432f2e]'
+                      }`}
+                    >
+                      {order.paymentStatus === 'paid' ? 'Paid' : 'Unpaid'}
+                    </span>
+                  </div>
+                </div>
+
+                <p className="rounded-xl bg-[#faf7f2] px-3 py-2 text-xs text-[#594542]">
+                  {order.serviceSummary}
+                </p>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${statusInfo.badge}`}>
+                    {statusInfo.label}
+                  </span>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <EditOrderModal order={order} />
+                    <form action={updateOrderStatusAction}>
+                      <input type="hidden" name="id" value={String(order.id)} />
+                      <input type="hidden" name="orderStatus" value="completed" />
+                      <button className="inline-flex items-center whitespace-nowrap rounded-lg bg-[#432f2e] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#2b211f]">
+                        Complete
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden overflow-x-auto lg:block">
+          <table className="w-full text-left text-sm">
             <thead className="bg-[#faf7f2] text-[10px] uppercase tracking-[0.14em] text-[#998b84]">
               <tr>
                 {['Order #', 'Customer', 'Service Details', 'Fulfillment', 'Total', 'Payment', 'Status', 'Actions'].map((h) => (
-                  <th key={h} className="px-5 py-3 font-bold">
+                  <th key={h} className="whitespace-nowrap px-5 py-3 font-bold">
                     {h}
                   </th>
                 ))}
@@ -73,27 +141,27 @@ export default async function CashierAllOrdersPage() {
                 }
                 return (
                   <tr key={order.id} className="border-t border-[#f0eae3]">
-                    <td className="px-5 py-4 font-bold">{order.orderNumber}</td>
+                    <td className="whitespace-nowrap px-5 py-4 font-bold">{order.orderNumber}</td>
                     <td className="px-5 py-4">
                       <p className="font-semibold">{order.customerName}</p>
                       {order.deliveryAddress && <p className="text-xs text-[#80736d]">{order.deliveryAddress}</p>}
                     </td>
                     <td className="px-5 py-4 text-xs text-[#594542]">{order.serviceSummary}</td>
-                    <td className="px-5 py-4 text-xs font-semibold">
+                    <td className="whitespace-nowrap px-5 py-4 text-xs font-semibold">
                       {order.fulfillment === 'delivery' ? 'Free Delivery' : 'Walk-in'}
                     </td>
-                    <td className="px-5 py-4 font-bold">₱{Number(order.totalAmount).toLocaleString()}</td>
-                    <td className="px-5 py-4">
+                    <td className="whitespace-nowrap px-5 py-4 font-bold">₱{Number(order.totalAmount).toLocaleString()}</td>
+                    <td className="whitespace-nowrap px-5 py-4">
                       <span
-                        className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                        className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${
                           order.paymentStatus === 'paid' ? 'bg-[#eff4e8] text-[#58713e]' : 'bg-[#feefb8] text-[#432f2e]'
                         }`}
                       >
                         {order.paymentStatus === 'paid' ? 'Paid' : 'Unpaid'}
                       </span>
                     </td>
-                    <td className="px-5 py-4">
-                      <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${statusInfo.badge}`}>
+                    <td className="whitespace-nowrap px-5 py-4">
+                      <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${statusInfo.badge}`}>
                         {statusInfo.label}
                       </span>
                     </td>
@@ -103,7 +171,7 @@ export default async function CashierAllOrdersPage() {
                         <form action={updateOrderStatusAction}>
                           <input type="hidden" name="id" value={String(order.id)} />
                           <input type="hidden" name="orderStatus" value="completed" />
-                          <button className="rounded-lg bg-[#432f2e] px-2.5 py-1.5 text-xs font-bold text-white hover:bg-[#2b211f]">
+                          <button className="inline-flex items-center whitespace-nowrap rounded-lg bg-[#432f2e] px-2.5 py-1.5 text-xs font-bold text-white hover:bg-[#2b211f]">
                             Complete
                           </button>
                         </form>
@@ -124,12 +192,51 @@ export default async function CashierAllOrdersPage() {
           <p className="mt-1 text-xs text-[#998b84]">Claimed and finalized orders cannot be edited or deleted</p>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[780px] text-left text-sm text-[#594542]">
+        {/* Mobile / Tablet Stacked Cards */}
+        <div className="divide-y divide-[#e8e0d6] lg:hidden">
+          {completedOrders.length === 0 && (
+            <div className="px-5 py-8 text-center text-xs text-[#998b84]">
+              No completed orders yet.
+            </div>
+          )}
+          {completedOrders.map((order) => (
+            <div key={order.id} className="space-y-2.5 p-4 text-[#594542] sm:p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#80736d]">
+                      {order.orderNumber}
+                    </span>
+                    <span className="inline-flex items-center whitespace-nowrap rounded-full bg-[#efe8df] px-2.5 py-0.5 text-[11px] font-semibold">
+                      {order.fulfillment === 'delivery' ? 'Free Delivery' : 'Walk-in'}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-sm font-bold text-[#2b211f]">{order.customerName}</p>
+                </div>
+
+                <div className="text-right">
+                  <p className="text-sm font-bold text-[#2b211f]">₱{Number(order.totalAmount).toLocaleString()}</p>
+                  <p className="mt-0.5 text-[11px] font-bold uppercase text-[#58713e]">{order.paymentStatus}</p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <p className="text-xs text-[#746863]">{order.serviceSummary}</p>
+                <span className="inline-flex items-center whitespace-nowrap rounded-full bg-[#e8e0d6] px-2.5 py-1 text-xs font-bold text-[#594542]">
+                  Completed
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden overflow-x-auto lg:block">
+          <table className="w-full text-left text-sm text-[#594542]">
             <thead className="bg-[#f3ede4] text-[10px] uppercase tracking-[0.14em] text-[#8a776d]">
               <tr>
                 {['Order #', 'Customer', 'Service Details', 'Fulfillment', 'Total', 'Payment', 'Status'].map((h) => (
-                  <th key={h} className="px-5 py-3 font-bold">
+                  <th key={h} className="whitespace-nowrap px-5 py-3 font-bold">
                     {h}
                   </th>
                 ))}
@@ -145,14 +252,16 @@ export default async function CashierAllOrdersPage() {
               )}
               {completedOrders.map((order) => (
                 <tr key={order.id} className="border-t border-[#e8e0d6]">
-                  <td className="px-5 py-4 font-bold">{order.orderNumber}</td>
+                  <td className="whitespace-nowrap px-5 py-4 font-bold">{order.orderNumber}</td>
                   <td className="px-5 py-4 font-semibold">{order.customerName}</td>
                   <td className="px-5 py-4 text-xs">{order.serviceSummary}</td>
-                  <td className="px-5 py-4 text-xs">{order.fulfillment === 'delivery' ? 'Free Delivery' : 'Walk-in'}</td>
-                  <td className="px-5 py-4 font-bold">₱{Number(order.totalAmount).toLocaleString()}</td>
-                  <td className="px-5 py-4 text-xs font-bold uppercase">{order.paymentStatus}</td>
-                  <td className="px-5 py-4">
-                    <span className="rounded-full bg-[#e8e0d6] px-2.5 py-1 text-xs font-bold text-[#594542]">
+                  <td className="whitespace-nowrap px-5 py-4 text-xs">
+                    {order.fulfillment === 'delivery' ? 'Free Delivery' : 'Walk-in'}
+                  </td>
+                  <td className="whitespace-nowrap px-5 py-4 font-bold">₱{Number(order.totalAmount).toLocaleString()}</td>
+                  <td className="whitespace-nowrap px-5 py-4 text-xs font-bold uppercase">{order.paymentStatus}</td>
+                  <td className="whitespace-nowrap px-5 py-4">
+                    <span className="inline-flex items-center whitespace-nowrap rounded-full bg-[#e8e0d6] px-2.5 py-1 text-xs font-bold text-[#594542]">
                       Completed
                     </span>
                   </td>

@@ -93,17 +93,17 @@ export default async function CashierDashboardPage() {
             <h2 className="text-sm font-bold text-[#2b211f]">7-Day Counter Volume &amp; Sales</h2>
             <p className="mt-1 text-xs text-[#998b84]">Daily order totals recorded over the past 7 days</p>
           </div>
-          <span className="rounded-full bg-[#faf7f2] px-3 py-1 text-xs font-bold text-[#594542]">
+          <span className="whitespace-nowrap rounded-full bg-[#faf7f2] px-3 py-1 text-xs font-bold text-[#594542]">
             {orders.length} Total Logged Orders
           </span>
         </div>
 
-        <div className="grid h-48 grid-cols-7 items-end gap-3 border-b border-[#efe8df] pb-3">
+        <div className="grid h-48 grid-cols-7 items-end gap-2 border-b border-[#efe8df] pb-3 sm:gap-3">
           {days.map((day) => {
             const heightPct = day.revenue > 0 ? Math.max(14, Math.round((day.revenue / maxRevenue) * 100)) : 6
             return (
               <div key={day.iso} className="flex h-full flex-col items-center justify-end gap-2">
-                <span className="text-[11px] font-bold text-[#432f2e]">
+                <span className="text-[10px] font-bold text-[#432f2e] sm:text-[11px]">
                   {day.revenue > 0 ? `₱${day.revenue.toLocaleString()}` : '₱0'}
                 </span>
                 <div
@@ -117,7 +117,7 @@ export default async function CashierDashboardPage() {
             )
           })}
         </div>
-        <div className="mt-3 grid grid-cols-7 gap-3 text-center">
+        <div className="mt-3 grid grid-cols-7 gap-2 text-center sm:gap-3">
           {days.map((day) => (
             <div key={day.iso}>
               <p className="text-[11px] font-bold text-[#594542]">{day.label.split(',')[0]}</p>
@@ -127,7 +127,7 @@ export default async function CashierDashboardPage() {
         </div>
       </section>
 
-      {/* 5 Recent Active Orders (Completed orders automatically disappear here) */}
+      {/* 5 Recent Active Orders */}
       <section className="mt-6 overflow-hidden rounded-2xl border border-[#e5dcd2] bg-white shadow-[0_8px_30px_rgba(67,47,46,.04)]">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eee7df] px-5 py-5 sm:px-6">
           <div>
@@ -136,17 +136,95 @@ export default async function CashierDashboardPage() {
               Latest ongoing laundry loads (completed orders are automatically moved to All Orders)
             </p>
           </div>
-          <Link href="/cashier/orders" className="text-xs font-bold text-[#432f2e] underline-offset-4 hover:underline">
+          <Link href="/cashier/orders" className="whitespace-nowrap text-xs font-bold text-[#432f2e] underline-offset-4 hover:underline">
             View All Orders →
           </Link>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px] text-left text-sm">
+        {/* Mobile / Tablet Stacked Cards (No Horizontal Swipe Needed) */}
+        <div className="divide-y divide-[#f0eae3] lg:hidden">
+          {recentFiveActive.length === 0 && (
+            <div className="px-5 py-8 text-center text-xs text-[#998b84]">
+              No active laundry orders right now. Click <strong>+ New Order</strong> to record one.
+            </div>
+          )}
+          {recentFiveActive.map((order) => (
+            <div key={order.id} className="space-y-3 p-4 sm:p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#80736d]">
+                      {order.orderNumber}
+                    </span>
+                    <span className="inline-flex items-center whitespace-nowrap rounded-full bg-[#faf7f2] px-2.5 py-0.5 text-[11px] font-semibold text-[#594542]">
+                      {order.fulfillment === 'delivery' ? 'Free Delivery' : 'Walk-in'}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-sm font-bold text-[#2b211f]">{order.customerName}</p>
+                  {order.deliveryAddress && (
+                    <p className="mt-0.5 text-xs text-[#80736d]">{order.deliveryAddress}</p>
+                  )}
+                </div>
+
+                <div className="text-right">
+                  <p className="text-sm font-bold text-[#2b211f]">₱{Number(order.totalAmount).toLocaleString()}</p>
+                  <span
+                    className={`mt-1 inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                      order.paymentStatus === 'paid' ? 'bg-[#eff4e8] text-[#58713e]' : 'bg-[#feefb8] text-[#432f2e]'
+                    }`}
+                  >
+                    {order.paymentStatus === 'paid' ? 'Paid' : 'Unpaid'}
+                  </span>
+                </div>
+              </div>
+
+              <p className="rounded-xl bg-[#faf7f2] px-3 py-2 text-xs text-[#594542]">
+                {order.serviceSummary}
+              </p>
+
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                {order.paymentStatus === 'unpaid' && (
+                  <form action={updateOrderStatusAction}>
+                    <input type="hidden" name="id" value={String(order.id)} />
+                    <input type="hidden" name="markPaid" value="true" />
+                    <button className="inline-flex items-center whitespace-nowrap rounded-lg bg-[#432f2e] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#2b211f]">
+                      Collect Payment
+                    </button>
+                  </form>
+                )}
+                <form action={updateOrderStatusAction}>
+                  <input type="hidden" name="id" value={String(order.id)} />
+                  <input
+                    type="hidden"
+                    name="orderStatus"
+                    value={
+                      order.orderStatus === 'washing'
+                        ? order.fulfillment === 'delivery'
+                          ? 'delivering'
+                          : 'ready'
+                        : 'completed'
+                    }
+                  />
+                  <button className="inline-flex items-center whitespace-nowrap rounded-lg border border-[#d9cec1] bg-[#faf7f2] px-3 py-1.5 text-xs font-bold text-[#432f2e] hover:bg-[#eee7dd]">
+                    {order.orderStatus === 'washing'
+                      ? order.fulfillment === 'delivery'
+                        ? 'Out for Delivery'
+                        : 'Mark Ready'
+                      : 'Complete'}
+                  </button>
+                </form>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden overflow-x-auto lg:block">
+          <table className="w-full text-left text-sm">
             <thead className="bg-[#faf7f2] text-[10px] uppercase tracking-[0.14em] text-[#998b84]">
               <tr>
                 {['Order #', 'Customer', 'Service Details', 'Fulfillment', 'Total', 'Payment', 'Quick Action'].map((h) => (
-                  <th key={h} className="px-5 py-3 font-bold">
+                  <th key={h} className="whitespace-nowrap px-5 py-3 font-bold">
                     {h}
                   </th>
                 ))}
@@ -162,19 +240,19 @@ export default async function CashierDashboardPage() {
               )}
               {recentFiveActive.map((order) => (
                 <tr key={order.id} className="border-t border-[#f0eae3]">
-                  <td className="px-5 py-4 font-bold">{order.orderNumber}</td>
+                  <td className="whitespace-nowrap px-5 py-4 font-bold">{order.orderNumber}</td>
                   <td className="px-5 py-4">
                     <p className="font-semibold">{order.customerName}</p>
                     {order.deliveryAddress && <p className="text-xs text-[#80736d]">{order.deliveryAddress}</p>}
                   </td>
                   <td className="px-5 py-4 text-xs text-[#594542]">{order.serviceSummary}</td>
-                  <td className="px-5 py-4 text-xs font-semibold">
+                  <td className="whitespace-nowrap px-5 py-4 text-xs font-semibold">
                     {order.fulfillment === 'delivery' ? 'Free Delivery' : 'Walk-in'}
                   </td>
-                  <td className="px-5 py-4 font-bold">₱{Number(order.totalAmount).toLocaleString()}</td>
-                  <td className="px-5 py-4">
+                  <td className="whitespace-nowrap px-5 py-4 font-bold">₱{Number(order.totalAmount).toLocaleString()}</td>
+                  <td className="whitespace-nowrap px-5 py-4">
                     <span
-                      className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                      className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${
                         order.paymentStatus === 'paid' ? 'bg-[#eff4e8] text-[#58713e]' : 'bg-[#feefb8] text-[#432f2e]'
                       }`}
                     >
@@ -187,7 +265,7 @@ export default async function CashierDashboardPage() {
                         <form action={updateOrderStatusAction}>
                           <input type="hidden" name="id" value={String(order.id)} />
                           <input type="hidden" name="markPaid" value="true" />
-                          <button className="rounded-lg bg-[#432f2e] px-2.5 py-1.5 text-xs font-bold text-white hover:bg-[#2b211f]">
+                          <button className="inline-flex items-center whitespace-nowrap rounded-lg bg-[#432f2e] px-2.5 py-1.5 text-xs font-bold text-white hover:bg-[#2b211f]">
                             Collect Payment
                           </button>
                         </form>
@@ -205,7 +283,7 @@ export default async function CashierDashboardPage() {
                               : 'completed'
                           }
                         />
-                        <button className="rounded-lg border border-[#d9cec1] bg-[#faf7f2] px-2.5 py-1.5 text-xs font-bold text-[#432f2e] hover:bg-[#eee7dd]">
+                        <button className="inline-flex items-center whitespace-nowrap rounded-lg border border-[#d9cec1] bg-[#faf7f2] px-2.5 py-1.5 text-xs font-bold text-[#432f2e] hover:bg-[#eee7dd]">
                           {order.orderStatus === 'washing'
                             ? order.fulfillment === 'delivery'
                               ? 'Out for Delivery'

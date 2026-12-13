@@ -6,7 +6,7 @@ import { useState } from 'react'
 
 const navItems = [
   { href: '/cashier', label: 'Counter Overview', icon: 'M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 0h7v7h-7v-7z' },
-  { href: '/cashier/new-order', label: '+ New Order', icon: 'M12 5v14M5 12h14' },
+  { href: '/cashier/new-order', label: 'New Order', icon: 'M12 5v14M5 12h14' },
   { href: '/cashier/orders', label: 'All Orders', icon: 'M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2' },
   { href: '/cashier/ready', label: 'Ready for Pickup', icon: 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4' },
   { href: '/cashier/deliveries', label: 'For Delivery', icon: 'M1 3h15v13H1zM16 8h4l3 3v5h-7V8zM5.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM18.5 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z' },
