@@ -152,13 +152,11 @@ export default function HomePage() {
             .yb-banner-bar {
               width: 100%;
               background: #14110f;
-              color: #ffea00;
+              color: #f6e700;
               overflow: hidden;
               display: flex;
               align-items: center;
-              padding: 0.9rem 0;
-              border-top: 2px solid #14110f;
-              border-bottom: 2px solid #14110f;
+              padding: 0.65rem 0;
             }
             .yb-banner-track {
               display: flex;
@@ -173,13 +171,14 @@ export default function HomePage() {
               flex-wrap: nowrap;
               align-items: center;
               flex-shrink: 0;
-              gap: 1.75rem;
-              padding-right: 1.75rem;
-              font-family: var(--font-display, Impact, 'Arial Narrow', sans-serif);
-              font-weight: 800;
-              font-size: clamp(1rem, 1.5vw, 1.25rem);
-              letter-spacing: 0.06em;
+              gap: 1.5rem;
+              padding-right: 1.5rem;
+              font-family: var(--font-display, var(--font-heading, 'Anton', 'Bebas Neue', Impact, sans-serif));
+              font-weight: 900;
+              font-size: clamp(0.95rem, 1.35vw, 1.15rem);
+              letter-spacing: 0.04em;
               line-height: 1;
+              text-transform: uppercase;
             }
             .yb-banner-group span {
               display: inline-flex;
