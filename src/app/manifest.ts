@@ -9,27 +9,27 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: '/',
     scope: '/',
     display: 'standalone',
-    background_color: '#fffdf8',
-    theme_color: '#432f2e',
+    background_color: '#FEEFB8',
+    theme_color: '#FEEFB8',
     orientation: 'portrait',
     icons: [
+      {
+        src: '/apple-touch-icon.png',
+        sizes: '512x512',
+        type: 'image/png',
+        purpose: 'any',
+      },
+      {
+        src: '/apple-touch-icon.png',
+        sizes: '512x512',
+        type: 'image/png',
+        purpose: 'maskable',
+      },
       {
         src: '/app-icon.svg',
         sizes: 'any',
         type: 'image/svg+xml',
         purpose: 'any',
-      },
-      {
-        src: '/apple-touch-icon.png',
-        sizes: '180x180',
-        type: 'image/png',
-        purpose: 'any',
-      },
-      {
-        src: '/app-icon.svg',
-        sizes: '512x512',
-        type: 'image/svg+xml',
-        purpose: 'maskable',
       },
     ],
   }

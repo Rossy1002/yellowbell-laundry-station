@@ -13,7 +13,7 @@ const title = makeSiteSettings.title ?? defaultTitle
 const description =
   makeSiteSettings.description ??
   "Laundry services and shop management for Yellowbell Laundry Station"
-const favicon = makeSiteSettings.icons?.icon ?? "/app-icon.svg"
+const favicon = makeSiteSettings.icons?.icon ?? "/apple-touch-icon.png"
 const socialImage = makeSiteSettings.openGraph?.image
 const googleAnalyticsId = sanitizeHtmlAttribute(
   makeSiteSettings.analytics?.googleAnalyticsId,
@@ -32,7 +32,12 @@ export const metadata: Metadata = {
     title: "Yellowbell",
     startupImage: [
       {
-       url: "/apple-splash.png",
+        url: "/apple-splash.png",
+        media: "(orientation: portrait)",
+      },
+      {
+        url: "/apple-splash.png",
+        media: "(orientation: landscape)",
       },
     ],
   },
@@ -41,10 +46,13 @@ export const metadata: Metadata = {
       ? { follow: false, index: false }
       : undefined,
   icons: {
-    icon: favicon,
+    icon: [
+      { url: "/apple-touch-icon.png", sizes: "512x512", type: "image/png" },
+      { url: favicon },
+    ],
     shortcut: favicon,
     apple: [
-      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+      { url: "/apple-touch-icon.png", sizes: "512x512", type: "image/png" },
     ],
   },
   openGraph: {
@@ -61,7 +69,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#432f2e",
+  themeColor: "#FEEFB8",
   width: "device-width",
   initialScale: 1,
 }
@@ -76,8 +84,19 @@ export default function RootLayout({
   const customScripts = makeSiteSettings.customScripts
 
   return (
-    <html lang={language} data-scroll-behavior="smooth">
+    <html
+      lang={language}
+      data-scroll-behavior="smooth"
+      style={{ backgroundColor: "#FEEFB8" }}
+    >
       <head>
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <link
+          rel="apple-touch-startup-image"
+          href="/apple-splash.png"
+          media="(orientation: portrait)"
+        />
         <Script id="preview-event-compat" strategy="beforeInteractive">
           {`
 if (typeof Event !== "undefined" && !Event.prototype.getModifierState) {
@@ -91,7 +110,10 @@ if (typeof Event !== "undefined" && !Event.prototype.getModifierState) {
         {renderHeadCustomCode(customScripts?.headStart, "head-start")}
         {renderHeadCustomCode(customScripts?.headEnd, "head-end")}
       </head>
-      <body className="min-h-screen bg-white text-zinc-950 antialiased">
+      <body
+        className="min-h-screen bg-[#FEEFB8] text-zinc-950 antialiased"
+        style={{ backgroundColor: "#FEEFB8" }}
+      >
         <BodyCustomCode html={customScripts?.bodyStart} />
         {addBypassLinks && (
           <a className="figma-bypass-link" href="#root">
