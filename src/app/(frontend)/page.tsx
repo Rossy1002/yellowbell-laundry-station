@@ -139,8 +139,40 @@ export default function HomePage() {
           <Sparkle className="sparkle sparkle-two" />
         </div>
 
-        <div className="ticker" aria-hidden="true">
-          <div>SELF SERVICE <span>✦</span> FULL SERVICE <span>✦</span> DRY CLEANING <span>✦</span> PICK UP &amp; DELIVERY <span>✦</span></div>
+        <div className="ticker overflow-hidden" aria-hidden="true">
+          <style>{`
+            @keyframes yellowbellTicker {
+              0% { transform: translate3d(0, 0, 0); }
+              100% { transform: translate3d(-50%, 0, 0); }
+            }
+            .yb-marquee-track {
+              display: flex;
+              width: max-content;
+              animation: yellowbellTicker 22s linear infinite;
+            }
+            .yb-marquee-group {
+              display: flex;
+              align-items: center;
+              white-space: nowrap;
+              flex-shrink: 0;
+              gap: 1.75rem;
+              padding-right: 1.75rem;
+            }
+          `}</style>
+          <div className="yb-marquee-track">
+            {[0, 1, 2, 3].map((idx) => (
+              <div key={idx} className="yb-marquee-group">
+                <span>SELF SERVICE</span>
+                <span>✦</span>
+                <span>FULL SERVICE</span>
+                <span>✦</span>
+                <span>DRY CLEANING</span>
+                <span>✦</span>
+                <span>PICK UP &amp; DELIVERY</span>
+                <span>✦</span>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
