@@ -76,7 +76,7 @@ export default async function CashierExpensesPage() {
         <div className="mt-4 flex justify-end">
           <button
             type="submit"
-            className="rounded-xl bg-[#432f2e] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#2b211f]"
+            className="inline-flex items-center whitespace-nowrap rounded-xl bg-[#432f2e] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#2b211f]"
           >
             Record Petty Cash Expense →
           </button>
@@ -86,13 +86,48 @@ export default async function CashierExpensesPage() {
       <section className="mt-6 overflow-hidden rounded-2xl border border-[#e5dcd2] bg-white shadow-[0_8px_30px_rgba(67,47,46,.04)]">
         <div className="border-b border-[#eee7df] px-5 py-4">
           <h2 className="text-sm font-bold">Recent Logged Expenses</h2>
+          <p className="mt-0.5 text-xs text-[#998b84]">All recorded daily shop costs</p>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[680px] text-left text-sm">
+
+        {/* Mobile / Tablet Stacked Cards (No Horizontal Swipe Needed) */}
+        <div className="divide-y divide-[#f0eae3] lg:hidden">
+          {visibleExpenses.length === 0 && (
+            <div className="px-5 py-8 text-center text-xs text-[#998b84]">
+              No expenses recorded yet.
+            </div>
+          )}
+          {visibleExpenses.map((exp) => (
+            <div key={exp.id} className="space-y-2 p-4 sm:p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-sm font-bold text-[#2b211f]">{exp.title}</p>
+                  <div className="mt-1 flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center whitespace-nowrap rounded-full bg-[#faf7f2] px-2.5 py-0.5 text-[11px] font-semibold text-[#594542]">
+                      {EXPENSE_CATEGORY_LABELS[String(exp.category)] || String(exp.category)}
+                    </span>
+                    <span className="text-xs text-[#80736d]">{exp.expenseDate}</span>
+                  </div>
+                </div>
+                <p className="whitespace-nowrap text-sm font-bold text-[#2b211f]">
+                  ₱{Number(exp.amount).toLocaleString()}
+                </p>
+              </div>
+              {exp.recordedBy && (
+                <p className="text-[11px] text-[#80736d]">
+                  Logged by <span className="font-semibold text-[#594542]">{exp.recordedBy}</span>
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden overflow-x-auto lg:block">
+          <table className="w-full text-left text-sm">
             <thead className="bg-[#faf7f2] text-[10px] uppercase tracking-[0.14em] text-[#998b84]">
               <tr>
                 {['Date', 'Item', 'Category', 'Amount', 'Logged By'].map((h) => (
-                  <th key={h} className="px-5 py-3 font-bold">
+                  <th key={h} className="whitespace-nowrap px-5 py-3 font-bold">
                     {h}
                   </th>
                 ))}
@@ -108,13 +143,13 @@ export default async function CashierExpensesPage() {
               )}
               {visibleExpenses.map((exp) => (
                 <tr key={exp.id} className="border-t border-[#f0eae3]">
-                  <td className="px-5 py-3.5 text-xs text-[#756861]">{exp.expenseDate}</td>
+                  <td className="whitespace-nowrap px-5 py-3.5 text-xs text-[#756861]">{exp.expenseDate}</td>
                   <td className="px-5 py-3.5 font-semibold">{exp.title}</td>
-                  <td className="px-5 py-3.5 text-xs text-[#594542]">
+                  <td className="whitespace-nowrap px-5 py-3.5 text-xs text-[#594542]">
                     {EXPENSE_CATEGORY_LABELS[String(exp.category)] || String(exp.category)}
                   </td>
-                  <td className="px-5 py-3.5 font-bold">₱{Number(exp.amount).toLocaleString()}</td>
-                  <td className="px-5 py-3.5 text-xs text-[#756861]">{exp.recordedBy}</td>
+                  <td className="whitespace-nowrap px-5 py-3.5 font-bold">₱{Number(exp.amount).toLocaleString()}</td>
+                  <td className="whitespace-nowrap px-5 py-3.5 text-xs text-[#756861]">{exp.recordedBy}</td>
                 </tr>
               ))}
             </tbody>

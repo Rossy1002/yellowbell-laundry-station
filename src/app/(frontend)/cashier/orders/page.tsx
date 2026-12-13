@@ -188,7 +188,7 @@ export default async function CashierAllOrdersPage() {
       {/* BOTTOM SECTION: COMPLETED ORDERS (READ-ONLY) */}
       <section className="mt-8 overflow-hidden rounded-2xl border border-[#e5dcd2] bg-[#faf7f2]/70 shadow-[0_8px_30px_rgba(67,47,46,.03)]">
         <div className="border-b border-[#e5dcd2] px-5 py-5 sm:px-6">
-          <h2 className="text-sm font-bold text-[#594542]">Completed Orders — Read Only ({completedOrders.length})</h2>
+          <h2 className="text-sm font-bold text-[#594542]">Completed Orders ({completedOrders.length})</h2>
           <p className="mt-1 text-xs text-[#998b84]">Claimed and finalized orders cannot be edited or deleted</p>
         </div>
 

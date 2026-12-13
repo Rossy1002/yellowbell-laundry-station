@@ -4,6 +4,7 @@ import { EXPENSE_CATEGORY_LABELS } from '@/collections/Expenses'
 import PageHeader from '../_components/PageHeader'
 import AddExpenseModal from './AddExpenseModal'
 import DeleteExpenseButton from './DeleteExpenseButton'
+import EditExpenseModal from './EditExpenseModal'
 
 export const dynamic = 'force-dynamic'
 
@@ -116,11 +117,11 @@ export default async function ExpensesPage() {
         </article>
       </section>
 
-      <section className="mt-5 rounded-2xl border border-[#e5dcd2] bg-white p-6">
+      <section className="mt-5 rounded-2xl border border-[#e5dcd2] bg-white p-5 sm:p-6">
         <div className="mb-5 flex items-center justify-between">
           <div>
             <h2 className="text-sm font-bold">Recent expenses</h2>
-            <p className="mt-1 text-xs text-[#998b84]">Latest recorded shop costs from Owner &amp; Cashier</p>
+            <p className="mt-1 text-xs text-[#998b84]">Latest recorded shop costs from Owner &amp; Cashier (Owner can edit or delete)</p>
           </div>
         </div>
 
@@ -133,11 +134,11 @@ export default async function ExpensesPage() {
             {expenses.map((exp) => (
               <div
                 key={exp.id}
-                className="grid grid-cols-[1fr_auto] items-center gap-3 border-t border-[#eee7df] py-4 sm:grid-cols-[1.5fr_1.2fr_0.9fr_auto_auto]"
+                className="flex flex-col justify-between gap-3 border-t border-[#eee7df] py-4 sm:grid sm:grid-cols-[1.5fr_1.1fr_0.9fr_auto_auto] sm:items-center"
               >
                 <div>
-                  <p className="text-sm font-semibold">{exp.title}</p>
-                  <p className="text-xs text-[#998b84]">
+                  <p className="text-sm font-semibold text-[#2b211f]">{exp.title}</p>
+                  <p className="mt-0.5 text-xs text-[#998b84]">
                     {EXPENSE_CATEGORY_LABELS[String(exp.category)] || String(exp.category)} · {exp.expenseDate}
                     {exp.recordedBy ? ` · by ${exp.recordedBy}` : ''}
                   </p>
@@ -146,8 +147,22 @@ export default async function ExpensesPage() {
                   {EXPENSE_CATEGORY_LABELS[String(exp.category)] || String(exp.category)}
                 </span>
                 <span className="hidden text-xs text-[#80736d] sm:block">{exp.expenseDate}</span>
-                <b className="text-sm">₱{Number(exp.amount).toLocaleString()}</b>
-                <DeleteExpenseButton id={exp.id} title={String(exp.title)} amount={Number(exp.amount || 0)} />
+
+                <div className="flex items-center justify-between gap-3 sm:contents">
+                  <b className="whitespace-nowrap text-sm text-[#2b211f]">₱{Number(exp.amount).toLocaleString()}</b>
+                  <div className="flex items-center gap-2">
+                    <EditExpenseModal
+                      expense={{
+                        id: exp.id,
+                        title: String(exp.title),
+                        category: String(exp.category),
+                        amount: Number(exp.amount || 0),
+                        expenseDate: String(exp.expenseDate || ''),
+                      }}
+                    />
+                    <DeleteExpenseButton id={exp.id} title={String(exp.title)} amount={Number(exp.amount || 0)} />
+                  </div>
+                </div>
               </div>
             ))}
           </div>
