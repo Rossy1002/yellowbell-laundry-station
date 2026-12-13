@@ -139,49 +139,60 @@ export default function HomePage() {
           <Sparkle className="sparkle sparkle-two" />
         </div>
 
-        <div
-          className="ticker"
-          aria-hidden="true"
-          style={{
-            overflow: 'hidden',
-            display: 'block',
-            paddingLeft: 0,
-            paddingRight: 0,
-          }}
-        >
+        <div className="yb-banner-bar" aria-hidden="true">
           <style>{`
-            @keyframes ybSmoothLoop {
+            @keyframes ybContinuousSlide {
               0% {
-                transform: translate3d(0%, 0, 0);
+                transform: translate3d(0, 0, 0);
               }
               100% {
                 transform: translate3d(-50%, 0, 0);
               }
             }
-            .yb-loop-track {
-              display: flex !important;
-              flex-wrap: nowrap !important;
-              width: max-content !important;
-              animation: ybSmoothLoop 24s linear infinite !important;
+            .yb-banner-bar {
+              width: 100%;
+              background: #14110f;
+              color: #ffea00;
+              overflow: hidden;
+              display: flex;
+              align-items: center;
+              padding: 0.9rem 0;
+              border-top: 2px solid #14110f;
+              border-bottom: 2px solid #14110f;
+            }
+            .yb-banner-track {
+              display: flex;
+              flex-wrap: nowrap;
+              align-items: center;
+              width: max-content;
+              animation: ybContinuousSlide 26s linear infinite;
               will-change: transform;
             }
-            .yb-loop-half {
-              display: flex !important;
-              flex-wrap: nowrap !important;
-              align-items: center !important;
-              flex-shrink: 0 !important;
-              gap: 2rem !important;
-              padding-right: 2rem !important;
+            .yb-banner-group {
+              display: flex;
+              flex-wrap: nowrap;
+              align-items: center;
+              flex-shrink: 0;
+              gap: 1.75rem;
+              padding-right: 1.75rem;
+              font-family: var(--font-display, Impact, 'Arial Narrow', sans-serif);
+              font-weight: 800;
+              font-size: clamp(1rem, 1.5vw, 1.25rem);
+              letter-spacing: 0.06em;
+              line-height: 1;
             }
-            .yb-loop-half span {
-              white-space: nowrap !important;
-              flex-shrink: 0 !important;
+            .yb-banner-group span {
+              display: inline-flex;
+              align-items: center;
+              white-space: nowrap;
+              flex-shrink: 0;
+              line-height: 1;
             }
           `}</style>
 
-          <div className="yb-loop-track">
+          <div className="yb-banner-track">
             {[0, 1].map((half) => (
-              <div key={half} className="yb-loop-half">
+              <div key={half} className="yb-banner-group">
                 <span>SELF SERVICE</span>
                 <span>✦</span>
                 <span>FULL SERVICE</span>
