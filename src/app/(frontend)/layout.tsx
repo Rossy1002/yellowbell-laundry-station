@@ -30,6 +30,11 @@ export const metadata: Metadata = {
     capable: true,
     statusBarStyle: "default",
     title: "Yellowbell",
+    startupImage: [
+      {
+       url: "/apple-splash.png",
+      },
+    ],
   },
   robots:
     makeSiteSettings.robots?.index === false
