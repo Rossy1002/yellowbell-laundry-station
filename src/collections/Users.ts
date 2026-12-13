@@ -14,7 +14,7 @@ export const Users: CollectionConfig = {
   slug: 'users',
   auth: {
     tokenExpiration: 60 * 60 * 24 * 7,
-    maxLoginAttempts: 5,
+    maxLoginAttempts: 0,
     lockTime: 10 * 60 * 1000,
   },
   access: {
