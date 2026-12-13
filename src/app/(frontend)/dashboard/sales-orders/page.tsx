@@ -112,7 +112,7 @@ export default async function SalesOrdersPage({
                 <Link
                   key={tab.key}
                   href={href}
-                  className={`rounded-lg px-3 py-2 text-xs font-bold transition ${
+                  className={`whitespace-nowrap rounded-lg px-3 py-2 text-xs font-bold transition ${
                     active ? 'bg-[#432f2e] text-white' : 'bg-[#f5f0ea] text-[#776a64] hover:bg-[#ebe3d9]'
                   }`}
                 >
@@ -129,13 +129,92 @@ export default async function SalesOrdersPage({
               defaultValue={q}
               aria-label="Search orders"
               placeholder="Search order # or customer…"
-              className="rounded-xl border border-[#e4dacf] px-4 py-2.5 text-xs outline-none focus:border-[#432f2e]"
+              className="w-full rounded-xl border border-[#e4dacf] px-4 py-2.5 text-xs outline-none focus:border-[#432f2e] sm:w-60"
             />
           </form>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[1040px] text-left text-sm">
+        {/* Mobile / Tablet Stacked Cards (No Horizontal Swipe Needed) */}
+        <div className="divide-y divide-[#f0eae3] lg:hidden">
+          {filteredOrders.length === 0 && (
+            <div className="px-5 py-8 text-center text-xs text-[#998b84]">
+              No orders match the current filter.
+            </div>
+          )}
+          {filteredOrders.map((order) => {
+            const statusInfo = STATUS_META[String(order.orderStatus)] || {
+              label: String(order.orderStatus),
+              badge: 'bg-[#eef3e9] text-[#607748]',
+            }
+            const formattedDate = order.createdAt
+              ? new Date(order.createdAt).toLocaleString('en-PH', {
+                  month: 'short',
+                  day: 'numeric',
+                  hour: 'numeric',
+                  minute: '2-digit',
+                })
+              : '—'
+            const editableOrder: EditableOrder = {
+              id: order.id,
+              orderNumber: String(order.orderNumber || ''),
+              customerName: String(order.customerName || ''),
+              contactNumber: order.contactNumber || '',
+              serviceSummary: formatServiceSummary(String(order.serviceSummary || '')),
+              weightOrQty: Number(order.weightOrQty || 1),
+              fulfillment: (order.fulfillment === 'delivery' ? 'delivery' : 'walk-in') as 'walk-in' | 'delivery',
+              deliveryAddress: order.deliveryAddress || '',
+              totalAmount: Number(order.totalAmount || 0),
+              paymentStatus: (order.paymentStatus === 'unpaid' ? 'unpaid' : 'paid') as 'paid' | 'unpaid',
+              paymentMethod: (order.paymentMethod || 'cash') as 'cash' | 'gcash' | 'bank',
+              orderStatus: (order.orderStatus || 'washing') as EditableOrder['orderStatus'],
+            }
+
+            return (
+              <div key={order.id} className="space-y-3 p-4 sm:p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#80736d]">
+                        {order.orderNumber}
+                      </span>
+                      <span className="inline-flex items-center whitespace-nowrap rounded-full bg-[#faf7f2] px-2.5 py-0.5 text-[11px] font-semibold text-[#594542]">
+                        {order.fulfillment === 'delivery' ? 'Free Delivery' : 'Walk-in'}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-sm font-bold text-[#2b211f]">{order.customerName}</p>
+                    <p className="mt-0.5 text-xs text-[#80736d]">{formattedDate}</p>
+                  </div>
+
+                  <div className="text-right">
+                    <p className="text-sm font-bold text-[#2b211f]">₱{Number(order.totalAmount).toLocaleString()}</p>
+                    <span
+                      className={`mt-1 inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${
+                        order.paymentStatus === 'paid' ? 'bg-[#eff4e8] text-[#58713e]' : 'bg-[#feefb8] text-[#432f2e]'
+                      }`}
+                    >
+                      {order.paymentStatus}
+                    </span>
+                  </div>
+                </div>
+
+                <p className="rounded-xl bg-[#faf7f2] px-3 py-2 text-xs text-[#594542]">
+                  {editableOrder.serviceSummary}
+                </p>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${statusInfo.badge}`}>
+                    {statusInfo.label}
+                  </span>
+                  <OwnerOrderActions order={editableOrder} />
+                </div>
+              </div>
+            )
+          })}
+        </div>
+
+        {/* Desktop Table View */}
+        <div className="hidden overflow-x-auto lg:block">
+          <table className="w-full text-left text-sm">
             <thead className="bg-[#faf7f2] text-[10px] uppercase tracking-wider text-[#998b84]">
               <tr>
                 {['Order', 'Customer', 'Date', 'Service', 'Fulfillment', 'Payment', 'Amount', 'Status', 'Actions'].map((h) => (
@@ -192,7 +271,7 @@ export default async function SalesOrdersPage({
                     <td className="whitespace-nowrap px-4 py-4 text-xs font-bold uppercase text-[#594542]">{order.paymentStatus}</td>
                     <td className="whitespace-nowrap px-4 py-4 font-bold">₱{Number(order.totalAmount).toLocaleString()}</td>
                     <td className="whitespace-nowrap px-4 py-4">
-                      <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${statusInfo.badge}`}>
+                      <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${statusInfo.badge}`}>
                         {statusInfo.label}
                       </span>
                     </td>
