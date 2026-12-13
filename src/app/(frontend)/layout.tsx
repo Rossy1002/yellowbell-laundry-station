@@ -35,12 +35,13 @@ export const metadata: Metadata = {
     makeSiteSettings.robots?.index === false
       ? { follow: false, index: false }
       : undefined,
-  icons: favicon
-    ? {
-        icon: favicon,
-        apple: "/app-icon.svg",
-      }
-    : undefined,
+  icons: {
+    icon: favicon,
+    shortcut: favicon,
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
   openGraph: {
     title,
     description,
