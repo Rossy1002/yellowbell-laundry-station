@@ -139,29 +139,57 @@ export default function HomePage() {
           <Sparkle className="sparkle sparkle-two" />
         </div>
 
-        <div className="ticker overflow-hidden" aria-hidden="true">
+        <div
+          className="ticker"
+          aria-hidden="true"
+          style={{
+            overflow: 'hidden',
+            display: 'block',
+            paddingLeft: 0,
+            paddingRight: 0,
+          }}
+        >
           <style>{`
-            @keyframes yellowbellTicker {
-              0% { transform: translate3d(0, 0, 0); }
-              100% { transform: translate3d(-50%, 0, 0); }
+            @keyframes ybSmoothLoop {
+              0% {
+                transform: translate3d(0%, 0, 0);
+              }
+              100% {
+                transform: translate3d(-50%, 0, 0);
+              }
             }
-            .yb-marquee-track {
-              display: flex;
-              width: max-content;
-              animation: yellowbellTicker 22s linear infinite;
+            .yb-loop-track {
+              display: flex !important;
+              flex-wrap: nowrap !important;
+              width: max-content !important;
+              animation: ybSmoothLoop 24s linear infinite !important;
+              will-change: transform;
             }
-            .yb-marquee-group {
-              display: flex;
-              align-items: center;
-              white-space: nowrap;
-              flex-shrink: 0;
-              gap: 1.75rem;
-              padding-right: 1.75rem;
+            .yb-loop-half {
+              display: flex !important;
+              flex-wrap: nowrap !important;
+              align-items: center !important;
+              flex-shrink: 0 !important;
+              gap: 2rem !important;
+              padding-right: 2rem !important;
+            }
+            .yb-loop-half span {
+              white-space: nowrap !important;
+              flex-shrink: 0 !important;
             }
           `}</style>
-          <div className="yb-marquee-track">
-            {[0, 1, 2, 3].map((idx) => (
-              <div key={idx} className="yb-marquee-group">
+
+          <div className="yb-loop-track">
+            {[0, 1].map((half) => (
+              <div key={half} className="yb-loop-half">
+                <span>SELF SERVICE</span>
+                <span>✦</span>
+                <span>FULL SERVICE</span>
+                <span>✦</span>
+                <span>DRY CLEANING</span>
+                <span>✦</span>
+                <span>PICK UP &amp; DELIVERY</span>
+                <span>✦</span>
                 <span>SELF SERVICE</span>
                 <span>✦</span>
                 <span>FULL SERVICE</span>
