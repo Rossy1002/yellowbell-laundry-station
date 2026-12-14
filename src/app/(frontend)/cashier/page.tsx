@@ -131,9 +131,9 @@ export default async function CashierDashboardPage() {
       <section className="mt-6 overflow-hidden rounded-2xl border border-[#e5dcd2] bg-white shadow-[0_8px_30px_rgba(67,47,46,.04)]">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eee7df] px-5 py-5 sm:px-6">
           <div>
-            <h2 className="text-sm font-bold">5 Recent Active Orders</h2>
+            <h2 className="text-sm font-bold">Recent Orders</h2>
             <p className="mt-1 text-xs text-[#998b84]">
-              Latest ongoing laundry loads (completed orders are automatically moved to All Orders)
+              Latest ongoing laundry loads
             </p>
           </div>
           <Link href="/cashier/orders" className="whitespace-nowrap text-xs font-bold text-[#432f2e] underline-offset-4 hover:underline">
