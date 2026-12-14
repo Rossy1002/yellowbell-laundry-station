@@ -337,8 +337,6 @@ export interface User {
   salt?: string | null;
   hash?: string | null;
   resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
   sessions?:
     | {
         id: string;
@@ -409,7 +407,7 @@ export interface Order {
 export interface Expense {
   id: number;
   title: string;
-  category: 'supplies' | 'utilities' | 'rent' | 'maintenance' | 'misc';
+  category: 'electricity' | 'utilities' | 'supplies' | 'payroll' | 'fuel' | 'maintenance' | 'misc';
   amount: number;
   expenseDate: string;
   notes?: string | null;
@@ -733,8 +731,6 @@ export interface UsersSelect<T extends boolean = true> {
   salt?: T;
   hash?: T;
   resetPasswordRequestedAt?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
   sessions?:
     | T
     | {
@@ -987,7 +983,7 @@ export interface CollectionsWidget {
 export interface CollectionQueryWidget {
   data?: {
     title?: string | null;
-    relatedCollection: 'admins' | 'media' | 'folders' | 'tags';
+    relatedCollection: 'admins' | 'users' | 'media' | 'folders' | 'tags';
     where?:
       | {
           [k: string]: unknown;
@@ -1009,7 +1005,7 @@ export interface CollectionQueryWidget {
  */
 export interface ActivityWidget {
   data?: {
-    excludedCollections?: ('admins' | 'media' | 'folders' | 'tags')[] | null;
+    excludedCollections?: ('admins' | 'users' | 'media' | 'folders' | 'tags')[] | null;
   };
   width: 'small' | 'medium' | 'large' | 'x-large' | 'full';
 }
