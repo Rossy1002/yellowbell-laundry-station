@@ -162,9 +162,9 @@ export default function HomePage() {
           50% { transform: translateY(-14px) rotate(-2deg); }
         }
         @keyframes ybTurn {
-          0%, 70%, 100% { transform: scale(1.12); }
-          80% { transform: scale(1.18) rotate(-14deg); }
-          90% { transform: scale(1.12) rotate(10deg); }
+          0%, 70%, 100% { transform: scale(1); }
+          80% { transform: scale(1.06) rotate(-14deg); }
+          90% { transform: scale(1) rotate(10deg); }
         }
 
         /* --- Top Nav (mula sa ikalawang code) --- */
@@ -312,7 +312,7 @@ export default function HomePage() {
           transform: translateX(8px);
         }
 
-        /* --- How It Works (mula sa ikalawang code) --- */
+        /* --- How It Works (mula sa ikalawang code + white circle frame fix) --- */
         .how .black-button {
           transition: transform 0.25s ease, box-shadow 0.25s ease;
         }
@@ -330,9 +330,13 @@ export default function HomePage() {
           animation: ybSpinSlow 50s linear infinite;
         }
         .how-visual .flower-mark {
+          background: #ffffff;
+          border-radius: 9999px;
+          overflow: hidden;
           animation: ybFloat 4.2s ease-in-out infinite;
         }
         .how-visual .flower-mark img {
+          mix-blend-mode: multiply;
           animation: ybTurn 9s ease-in-out infinite;
         }
         .how-visual .note {
