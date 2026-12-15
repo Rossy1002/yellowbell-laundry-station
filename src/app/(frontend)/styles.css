@@ -128,36 +128,140 @@ footer { background: var(--black); color: white; }
 .footer-bottom .flower-mark { background: var(--white); }
 .footer-bottom .flower-mark img { mix-blend-mode: normal; }
 
-@media (max-width: 900px) {
+/* --- Responsive Layout para sa Tablet (Portrait) at Phone --- */
+@media (max-width: 1080px) {
   .shell { width: min(100% - 32px, 100%); }
   .nav-links { display: none; }
   .nav { height: 76px; }
   .yb-meta span:last-child { display: none; }
-  .yb-stage { height: 118vw; }
-  .yb-stage h1 { font-size: 30vw; }
-  .yb-l1 { top: 0; }
-  .yb-l2 { top: 25vw; right: 0; }
-  .yb-washer { top: 52vw; width: 52vw; left: 24vw; }
-  .yb-swatches { top: 40vw; width: 20vw; min-width: 0; }
-  .yb-sw { font-size: 9px; padding: 0 6px 6px; }
-  .yb-sw small { display: none; }
-  .round-cta { right: 4vw; bottom: 5vw; width: 105px; height: 105px; }
+
+  /* Gawing maluwag ang stage at alisin ang patong-patong na overlap */
+  .yb-stage {
+    height: auto;
+    min-height: 0;
+    padding-top: 12px;
+    padding-bottom: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .yb-stage h1 {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    font-size: clamp(86px, 24vw, 175px);
+    line-height: 0.86;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .yb-l1 {
+    position: relative;
+    left: auto;
+    top: auto;
+    align-self: flex-start;
+  }
+
+  .yb-l2 {
+    position: relative;
+    right: auto;
+    top: auto;
+    align-self: flex-end;
+    margin-top: -0.04em;
+  }
+
+  .yb-washer {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: clamp(230px, 54vw, 340px);
+    margin: -18px auto 24px !important;
+  }
+
+  /* Gawing 3-column horizontal row ang cards sa ilalim ng washer */
+  .yb-swatches {
+    position: relative;
+    right: auto;
+    top: auto;
+    width: 100%;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .yb-sw {
+    aspect-ratio: auto;
+    min-height: 76px;
+    padding: 12px;
+    font-size: 13px;
+  }
+
+  .yb-sw:hover {
+    margin-left: 0;
+    transform: translateY(-3px);
+  }
+
+  .yb-sw small {
+    display: block;
+    font-size: 10px;
+    margin-top: 2px;
+  }
+
+  .yb-tag {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: 100%;
+    text-align: left;
+    padding-right: 115px;
+    margin-top: 6px;
+  }
+
+  .yb-tag h2 {
+    font-size: clamp(22px, 5vw, 30px);
+    margin-bottom: 8px;
+  }
+
+  .yb-tag p {
+    font-size: 13px;
+    max-width: 340px;
+  }
+
+  .round-cta {
+    position: absolute;
+    right: 0;
+    bottom: 28px;
+    width: 102px;
+    height: 102px;
+    font-size: 11px;
+  }
+
   .yb-spark { display: none; }
-  .yb-tag { bottom: 5vw; }
+
   .section-heading { grid-template-columns: 1fr; gap: 20px; }
-  .section-heading h2 { font-size: 16vw; }
+  .section-heading h2 { font-size: clamp(46px, 13vw, 84px); }
   .service-grid { grid-template-columns: 1fr; }
   .service-card { min-height: 430px; }
   .how { grid-template-columns: 1fr; }
-  .how-copy { padding: 80px 28px; }.how-visual { min-height: 600px; border-left: 0; border-top: 3px solid var(--black); }
-  .footer-main { min-height: 560px; }.footer-main h2 { font-size: 20vw; }
+  .how-copy { padding: 80px 28px; }
+  .how-visual { min-height: 600px; border-left: 0; border-top: 3px solid var(--black); }
+  .footer-main { min-height: 560px; }
+  .footer-main h2 { font-size: 20vw; }
   .footer-contact { left: 28px; right: auto; align-items: flex-start; bottom: 70px; }
   .footer-bottom { flex-direction: column; align-items: flex-start; gap: 14px; }
 }
 
 @media (max-width: 520px) {
-  .brand { font-size: 17px; }.flower-mark--small { width: 35px; height: 35px; }
-  .nav-cta { padding: 11px 14px; }.nav-cta svg { display: none; }
+  .brand { font-size: 17px; }
+  .flower-mark--small { width: 35px; height: 35px; }
+  .nav-cta { padding: 11px 14px; }
+  .nav-cta svg { display: none; }
+  .yb-washer { width: 62vw; }
+  .yb-sw { padding: 10px 8px; font-size: 11px; min-height: 68px; }
+  .yb-sw small { font-size: 9px; }
+  .yb-tag { padding-right: 105px; }
+  .round-cta { width: 94px; height: 94px; font-size: 10px; bottom: 26px; }
   .section-shell { padding-block: 75px; }
   .how-visual .flower-mark { width: 270px; height: 270px; }
   .footer-contact a { font-size: 25px; }
