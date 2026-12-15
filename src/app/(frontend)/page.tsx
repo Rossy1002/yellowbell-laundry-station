@@ -458,20 +458,23 @@ export default function HomePage() {
 
             <HeroWasher />
 
-            <div className="yb-swatches" aria-label="Yellowbell brand colors">
-              <div
+            <div className="yb-swatches" aria-label="Yellowbell service highlights">
+              <a
+                href="#services"
                 className="yb-sw"
                 style={{ ["--k" as string]: 0, background: "var(--butter)" }}
               >
-                Butter<small>#FEEFB8</small>
-              </div>
-              <div
+                Self Wash<small>From ₱65</small>
+              </a>
+              <a
+                href="#services"
                 className="yb-sw"
                 style={{ ["--k" as string]: 1, background: "var(--powder)" }}
               >
-                Powder<small>#C4DAE8</small>
-              </div>
-              <div
+                Drop &amp; Fold<small>Same-day</small>
+              </a>
+              <a
+                href="#contact"
                 className="yb-sw"
                 style={{
                   ["--k" as string]: 2,
@@ -479,8 +482,8 @@ export default function HomePage() {
                   color: "#fff",
                 }}
               >
-                Cocoa<small>#432F2E</small>
-              </div>
+                Free Pickup<small>Book now →</small>
+              </a>
             </div>
 
             <div className="yb-tag">
