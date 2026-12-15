@@ -162,9 +162,9 @@ export default function HomePage() {
           50% { transform: translateY(-14px) rotate(-2deg); }
         }
         @keyframes ybTurn {
-          0%, 70%, 100% { transform: scale(0.88); }
-          80% { transform: scale(0.94) rotate(-14deg); }
-          90% { transform: scale(0.88) rotate(10deg); }
+          0%, 70%, 100% { transform: scale(1); }
+          80% { transform: scale(1.06) rotate(-14deg); }
+          90% { transform: scale(1) rotate(10deg); }
         }
 
         /* --- Top Nav (mula sa ikalawang code) --- */
@@ -330,16 +330,13 @@ export default function HomePage() {
           animation: ybSpinSlow 50s linear infinite;
         }
         .how-visual .flower-mark {
-          background: #ffffff !important;
-          border-radius: 9999px !important;
-          overflow: hidden !important;
-          -webkit-clip-path: circle(50% at 50% 50%) !important;
-          clip-path: circle(50% at 50% 50%) !important;
+          background: #ffffff;
+          border-radius: 9999px;
+          overflow: hidden;
           animation: ybFloat 4.2s ease-in-out infinite;
         }
         .how-visual .flower-mark img {
-          mix-blend-mode: multiply !important;
-          transform: scale(0.88) !important;
+          mix-blend-mode: multiply;
           animation: ybTurn 9s ease-in-out infinite;
         }
         .how-visual .note {
