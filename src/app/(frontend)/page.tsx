@@ -337,6 +337,8 @@ export default function HomePage() {
         }
         .how-visual .flower-mark img {
           mix-blend-mode: multiply;
+          -webkit-clip-path: circle(49% at 50% 50%);
+          clip-path: circle(49% at 50% 50%);
           animation: ybTurn 9s ease-in-out infinite;
         }
         .how-visual .note {
