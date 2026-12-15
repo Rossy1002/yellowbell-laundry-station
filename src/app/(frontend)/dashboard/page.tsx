@@ -2,6 +2,7 @@ import config from '@payload-config'
 import Link from 'next/link'
 import { getPayload } from 'payload'
 import { formatServiceSummary } from '@/lib/yellowbell-rates'
+import KpiCardsGrid from './_components/KpiCardsGrid'
 import PageHeader from './_components/PageHeader'
 
 export const dynamic = 'force-dynamic'
@@ -47,28 +48,28 @@ export default async function DashboardPage() {
   const cards = [
     {
       label: 'Collected Revenue',
-      value: `₱${collectedRevenue.toLocaleString()}`,
+      amount: collectedRevenue,
       change: `${orders.filter((o) => o.paymentStatus === 'paid').length} paid`,
       tone: 'bg-[#432f2e] text-white',
       note: 'collected orders',
     },
     {
       label: 'Accounts Receivable',
-      value: `₱${accountsReceivable.toLocaleString()}`,
+      amount: accountsReceivable,
       change: `${unpaidOrders.length} open`,
       tone: 'bg-[#c4dae8] text-[#2b211f]',
       note: 'unpaid balances',
     },
     {
       label: 'Total Expenses',
-      value: `₱${totalExpenses.toLocaleString()}`,
+      amount: totalExpenses,
       change: `${expenses.length} entries`,
       tone: 'bg-white text-[#2b211f]',
       note: 'shop operating costs',
     },
     {
       label: 'Net Income',
-      value: `${netIncome < 0 ? '-' : ''}₱${Math.abs(netIncome).toLocaleString()}`,
+      amount: netIncome,
       change: `${profitMargin}% margin`,
       tone: 'bg-[#feefb8] text-[#2b211f]',
       note: 'collected less expenses',
@@ -147,24 +148,7 @@ export default async function DashboardPage() {
         }
       />
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {cards.map((card) => (
-          <article
-            key={card.label}
-            className={`min-h-44 rounded-2xl border border-[#432f2e]/10 p-5 shadow-[0_8px_30px_rgba(67,47,46,.06)] ${card.tone}`}
-          >
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-bold uppercase tracking-[0.12em] opacity-65">{card.label}</p>
-              <span className="grid size-8 place-items-center rounded-full bg-current/5 text-sm">↗</span>
-            </div>
-            <p className="mt-8 text-3xl font-bold tracking-[-0.05em]">{card.value}</p>
-            <div className="mt-3 flex items-center gap-2 text-xs">
-              <span className="rounded-full bg-white/45 px-2 py-1 font-bold">{card.change}</span>
-              <span className="opacity-60">{card.note}</span>
-            </div>
-          </article>
-        ))}
-      </section>
+      <KpiCardsGrid cards={cards} />
 
       <section className="mt-5 grid gap-5 xl:grid-cols-[1.65fr_1fr]">
         <article className="rounded-2xl border border-[#e5dcd2] bg-white p-5 shadow-[0_8px_30px_rgba(67,47,46,.04)] sm:p-6">
